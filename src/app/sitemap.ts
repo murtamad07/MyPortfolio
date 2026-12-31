@@ -3,9 +3,11 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     "",
+    "/projects/caritahub",
     "/projects/protected-digital-product-platform",
     "/projects/inspire-robotics-challenge-platform",
     "/projects/personal-finance-application",
+    "/projects/congklak-kita",
   ];
 
   return pages.map((path, index) => ({

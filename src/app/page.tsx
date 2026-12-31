@@ -1,15 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import Header from "@/components/Header";
+import { SectionScene, type ScenePosition } from "@/components/SectionScene";
 import {
+  IoArrowDownOutline,
+  IoArrowUpOutline,
   IoChevronDownOutline,
   IoCloudUploadOutline,
   IoSendOutline,
 } from "react-icons/io5";
-import { caseStudies } from "@/lib/case-studies";
+import { caseStudies, getCaseStudy } from "@/lib/case-studies";
 import { content, socialLinks } from "@/lib/content";
 import {
   contactInputClass,
@@ -18,43 +28,281 @@ import {
   ProjectCard,
   sectionContent,
   SectionLabel,
-  sectionShell,
   ServiceCard,
 } from "@/components/page-components";
 import { Footer } from "@/components/footer";
 
 type Language = "en" | "id";
 
+const SCENE_IDS = [
+  "home",
+  "projects",
+  "experience",
+  "about",
+  "services",
+  "contact",
+] as const;
+
+const TRANSITION_COOLDOWN_MS = 680;
+
+function subscribeLanguage(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener("portfolio-language-change", onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener("portfolio-language-change", onChange);
+  };
+}
+
+function getLanguage(): Language {
+  return new URLSearchParams(window.location.search).get("lang") === "id"
+    ? "id"
+    : "en";
+}
+
+function setLanguage(language: Language) {
+  const url = new URL(window.location.href);
+  if (language === "id") url.searchParams.set("lang", "id");
+  else url.searchParams.delete("lang");
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event("portfolio-language-change"));
+}
+
 const socialHandles: Record<string, string> = {
   GitHub: "@murtamad07",
   LinkedIn: "Murtamad Pratama",
   Instagram: "Gulekuning",
-  Tiktok:"gulekuning",
+  Tiktok: "gulekuning",
   Portfolio: "murtamadpratama.my.id",
   Email: "murtamad501@gmail.com",
   WhatsApp: "+62 857 6283 5973",
 };
 
+function getScenePosition(index: number, activeIndex: number): ScenePosition {
+  if (index === activeIndex) return "active";
+  return index < activeIndex ? "above" : "below";
+}
+
 export default function Home() {
-  const [language, setLanguage] = useState<Language>("en");
+  const language = useSyncExternalStore<Language>(
+    subscribeLanguage,
+    getLanguage,
+    () => "en",
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(
     null,
   );
+  const [cvMenuOpen, setCvMenuOpen] = useState(false);
   const [contactStatus, setContactStatus] = useState<
     "idle" | "sending" | "sent" | "error"
   >("idle");
+
+  const stageRef = useRef<HTMLElement>(null);
+  const cvMenuRef = useRef<HTMLDivElement>(null);
+  const activeIndexRef = useRef(0);
+  const transitioningRef = useRef(false);
+  const modalOpenRef = useRef(false);
+
   const copy = content[language];
   const selectedStudy = selectedProjectSlug
-    ? caseStudies[selectedProjectSlug] ?? null
+    ? (getCaseStudy(selectedProjectSlug, language) ?? null)
     : null;
   const selectedStudyHref = selectedProjectSlug
-    ? `/projects/${selectedProjectSlug}`
+    ? `/projects/${selectedProjectSlug}${language === "id" ? "?lang=id" : ""}`
     : null;
   const closeProject = useCallback(() => setSelectedProjectSlug(null), []);
+
+  const pagerLabels =
+    language === "id"
+      ? {
+          names: ["Beranda", "Karya Pilihan", "Pengalaman", "Tentang", "Layanan", "Kontak"],
+          prev: "Sebelum",
+          next: "Lanjut",
+        }
+      : {
+          names: ["Home", "Selected Work", "Experience", "About", "Services", "Contact"],
+          prev: "Prev",
+          next: "Next",
+        };
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  useEffect(() => {
+    modalOpenRef.current = Boolean(selectedProjectSlug);
+  }, [selectedProjectSlug]);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  const goToScene = useCallback(
+    (nextIndex: number, { instant = false, updateHash = true } = {}) => {
+      if (nextIndex < 0 || nextIndex >= SCENE_IDS.length) return;
+      if (nextIndex === activeIndexRef.current && !instant) return;
+      if (transitioningRef.current && !instant) return;
+
+      setCvMenuOpen(false);
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+
+      const targetEl = document.getElementById(SCENE_IDS[nextIndex]);
+      if (targetEl) targetEl.scrollTop = 0;
+
+      if (!instant) {
+        transitioningRef.current = true;
+        window.setTimeout(() => {
+          transitioningRef.current = false;
+        }, TRANSITION_COOLDOWN_MS);
+      }
+
+      if (updateHash) {
+        const url = new URL(window.location.href);
+        url.hash = `#${SCENE_IDS[nextIndex]}`;
+        window.history.replaceState(window.history.state, "", url);
+      }
+    },
+    [],
+  );
+
+  const navigateById = useCallback(
+    (sectionId: string) => {
+      const idx = SCENE_IDS.indexOf(sectionId as (typeof SCENE_IDS)[number]);
+      if (idx >= 0) goToScene(idx);
+    },
+    [goToScene],
+  );
+
+  // Honor initial URL hash (e.g. returning from /projects/[slug] to /#projects)
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    const idx = SCENE_IDS.indexOf(hash as (typeof SCENE_IDS)[number]);
+    if (idx > 0) {
+      const frame = window.requestAnimationFrame(() => {
+        goToScene(idx, { instant: true, updateHash: false });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, [goToScene]);
+
+  // Close CV dropdown on outside click or Escape
+  useEffect(() => {
+    if (!cvMenuOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (cvMenuRef.current && !cvMenuRef.current.contains(event.target as Node)) {
+        setCvMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setCvMenuOpen(false);
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [cvMenuOpen]);
+
+  // Wheel, touch swipe, and keyboard scene switching
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    let touchStartY = 0;
+    let touchStartAtTop = false;
+    let touchStartAtBottom = false;
+
+    function getEdgeState() {
+      const current = document.getElementById(SCENE_IDS[activeIndexRef.current]);
+      if (!current) return { atTop: true, atBottom: true };
+      const atTop = current.scrollTop <= 6;
+      const atBottom =
+        current.scrollTop + current.clientHeight >= current.scrollHeight - 6;
+      return { atTop, atBottom };
+    }
+
+    function handleWheel(event: WheelEvent) {
+      if (modalOpenRef.current) return;
+      if (Math.abs(event.deltaY) < 16) return;
+
+      const { atTop, atBottom } = getEdgeState();
+      if (event.deltaY > 0) {
+        if (!atBottom) return;
+        event.preventDefault();
+        if (!transitioningRef.current && activeIndexRef.current < SCENE_IDS.length - 1) {
+          goToScene(activeIndexRef.current + 1);
+        }
+      } else {
+        if (!atTop) return;
+        event.preventDefault();
+        if (!transitioningRef.current && activeIndexRef.current > 0) {
+          goToScene(activeIndexRef.current - 1);
+        }
+      }
+    }
+
+    function handleTouchStart(event: TouchEvent) {
+      if (modalOpenRef.current || event.touches.length !== 1) return;
+      const { atTop, atBottom } = getEdgeState();
+      touchStartY = event.touches[0].clientY;
+      touchStartAtTop = atTop;
+      touchStartAtBottom = atBottom;
+    }
+
+    function handleTouchEnd(event: TouchEvent) {
+      if (modalOpenRef.current || event.changedTouches.length !== 1) return;
+      const deltaY = touchStartY - event.changedTouches[0].clientY;
+      if (Math.abs(deltaY) < 50) return;
+
+      if (deltaY > 0 && touchStartAtBottom && activeIndexRef.current < SCENE_IDS.length - 1) {
+        goToScene(activeIndexRef.current + 1);
+      } else if (deltaY < 0 && touchStartAtTop && activeIndexRef.current > 0) {
+        goToScene(activeIndexRef.current - 1);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (modalOpenRef.current) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const { atTop, atBottom } = getEdgeState();
+      if (event.key === "ArrowDown" || event.key === "PageDown") {
+        if (atBottom && activeIndexRef.current < SCENE_IDS.length - 1) {
+          event.preventDefault();
+          goToScene(activeIndexRef.current + 1);
+        }
+      } else if (event.key === "ArrowUp" || event.key === "PageUp") {
+        if (atTop && activeIndexRef.current > 0) {
+          event.preventDefault();
+          goToScene(activeIndexRef.current - 1);
+        }
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        goToScene(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        goToScene(SCENE_IDS.length - 1);
+      }
+    }
+
+    stage.addEventListener("wheel", handleWheel, { passive: false });
+    stage.addEventListener("touchstart", handleTouchStart, { passive: true });
+    stage.addEventListener("touchend", handleTouchEnd, { passive: true });
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      stage.removeEventListener("wheel", handleWheel);
+      stage.removeEventListener("touchstart", handleTouchStart);
+      stage.removeEventListener("touchend", handleTouchEnd);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [goToScene]);
 
   const contactCopy =
     language === "id"
@@ -101,130 +349,179 @@ export default function Home() {
     setContactStatus("error");
   }
 
-  return (
-    <main className="min-h-screen overflow-x-hidden bg-[#050910] text-slate-100">
-      <div className="relative z-10">
-        <Header
-          connectLabel={copy.headerConnect}
-          language={language}
-          navItems={copy.navItems}
-          onLanguageChange={setLanguage}
-        />
+  function mapProjectHref(href?: string) {
+    if (!href) return undefined;
+    return `${href}${language === "id" ? "?lang=id" : ""}`;
+  }
 
-        <section
+  function getProjectOpen(href?: string) {
+    const slug = href?.split("/").pop();
+    if (slug && caseStudies[slug]) {
+      return () => setSelectedProjectSlug(slug);
+    }
+    return undefined;
+  }
+
+  const featuredProject = copy.projects[0];
+  const secondaryProjects = copy.projects.slice(1, 3);
+  const servicesHeading = `${copy.ui.servicesHeadingAccent} ${copy.ui.servicesHeadingText} ${copy.ui.servicesHeadingLine} ${copy.ui.servicesHeadingLineAccent}`;
+
+  return (
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background text-foreground">
+      <Header
+        activeSection={SCENE_IDS[activeIndex]}
+        connectLabel={copy.headerConnect}
+        language={language}
+        navItems={copy.navItems}
+        onLanguageChange={setLanguage}
+        onNavigate={navigateById}
+      />
+
+      <main ref={stageRef} className="relative flex-1 overflow-hidden">
+        {/* Scene 0: Home / Hero */}
+        <SectionScene
           id="home"
-          className={`${sectionShell} flex min-h-[100svh] items-center border-t-0 pt-28 sm:pt-32`}
+          position={getScenePosition(0, activeIndex)}
         >
           <div className={sectionContent}>
-            <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.22fr_0.78fr] lg:gap-14">
               <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                  Murtamad Pratama / {copy.ui.profileBadge}
+                <p className="font-mono text-xs text-accent">
+                  Murtamad Pratama · {copy.ui.profileBadge}
                 </p>
-                <h1 className="text-balance mt-6 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">
+                <h1 className="text-balance mt-4 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.25rem]">
                   {copy.ui.heroHeadline}
                 </h1>
-                <p className="mt-7 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+                <p className="mt-5 max-w-xl text-[15px] leading-7 text-secondary sm:text-base">
                   {copy.ui.heroSummary}
                 </p>
-                <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <a
-                    href="#projects"
-                    className="inline-flex min-h-12 items-center justify-center bg-emerald-400 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-300"
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => goToScene(1)}
+                    className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[4px] bg-accent px-5 text-[13.5px] font-semibold text-on-accent transition hover:bg-accent-hover"
                   >
                     {copy.ui.heroCtaProjects}
-                  </a>
-                  <details className="group relative">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 border border-white/20 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-400/60 hover:text-emerald-300">
+                  </button>
+
+                  <div ref={cvMenuRef} className="relative">
+                    <button
+                      type="button"
+                      aria-expanded={cvMenuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => setCvMenuOpen((open) => !open)}
+                      className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-line-strong bg-surface px-4 text-[13.5px] font-semibold text-foreground transition hover:border-accent hover:text-accent"
+                    >
                       <IoCloudUploadOutline aria-hidden="true" />
-                      {copy.ui.heroCtaCv}
+                      <span>{copy.ui.heroCtaCv}</span>
                       <IoChevronDownOutline
                         aria-hidden="true"
-                        className="transition group-open:rotate-180"
+                        className={`transition ${cvMenuOpen ? "rotate-180" : ""}`}
                       />
-                    </summary>
-                    <div className="absolute left-0 top-full z-20 mt-2 min-w-full border border-white/15 bg-slate-950 shadow-xl">
-                      <a
-                        href="/assets/Murtamad-Pratama-Full-Stack-Resume.pdf"
-                        download="Murtamad-Pratama-Full-Stack-Resume.pdf"
-                        className="block whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-emerald-400/10 hover:text-emerald-300"
+                    </button>
+                    {cvMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute left-0 top-full z-20 mt-1.5 min-w-52 overflow-hidden rounded-[4px] border border-line-strong bg-surface shadow-2xl shadow-black/50"
                       >
-                        {copy.ui.heroCtaFullStackCv}
-                      </a>
-                      <a
-                        href="/assets/Murtamad-Pratama-OutSystems-Resume.pdf"
-                        download="Murtamad-Pratama-OutSystems-Resume.pdf"
-                        className="block whitespace-nowrap border-t border-white/10 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-emerald-400/10 hover:text-emerald-300"
-                      >
-                        {copy.ui.heroCtaOutSystemsCv}
-                      </a>
-                    </div>
-                  </details>
+                        <a
+                          role="menuitem"
+                          href="/assets/Murtamad-Pratama-Full-Stack-Resume.pdf"
+                          download="Murtamad-Pratama-Full-Stack-Resume.pdf"
+                          onClick={() => setCvMenuOpen(false)}
+                          className="block whitespace-nowrap px-4 py-2.5 text-[13px] font-medium text-secondary transition hover:bg-hover hover:text-foreground"
+                        >
+                          {copy.ui.heroCtaFullStackCv}
+                        </a>
+                        <a
+                          role="menuitem"
+                          href="/assets/Murtamad-Pratama-OutSystems-Resume.pdf"
+                          download="Murtamad-Pratama-OutSystems-Resume.pdf"
+                          onClick={() => setCvMenuOpen(false)}
+                          className="block whitespace-nowrap border-t border-line px-4 py-2.5 text-[13px] font-medium text-secondary transition hover:bg-hover hover:text-foreground"
+                        >
+                          {copy.ui.heroCtaOutSystemsCv}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-9 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+                  {copy.heroStats.map((stat) => (
+                    <MetricCard
+                      key={stat.label}
+                      label={stat.label}
+                      value={stat.value}
+                    />
+                  ))}
                 </div>
               </div>
               <ProfileVisual />
             </div>
-
-            <div className="mt-16 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-              {copy.heroStats.map((stat) => (
-                <MetricCard
-                  key={stat.label}
-                  label={stat.label}
-                  value={stat.value}
-                />
-              ))}
-            </div>
           </div>
-        </section>
+        </SectionScene>
 
-        <section
+        {/* Scene 1: Selected Work */}
+        <SectionScene
           id="projects"
-          className={sectionShell}
+          alt
+          position={getScenePosition(1, activeIndex)}
         >
           <div className={sectionContent}>
-            <SectionLabel>{copy.ui.workLabel}</SectionLabel>
-            <div>
-              <h2 className="text-balance text-4xl font-bold tracking-[-0.04em] text-white sm:text-5xl">
-                {copy.ui.projectsTitle}
-              </h2>
-              <p className="mt-4 max-w-2xl leading-7 text-slate-400">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <SectionLabel>{copy.ui.workLabel}</SectionLabel>
+                <h2 className="text-balance text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+                  {copy.ui.projectsTitle}
+                </h2>
+              </div>
+              <p className="max-w-md text-[13.5px] leading-6 text-muted">
                 {copy.ui.projectsDescription}
               </p>
             </div>
 
-            <div className="mt-12 border-b border-white/10">
-              {copy.projects.map((project, index) => {
-                const slug = project.actionHref?.split("/").pop();
+            {featuredProject && (
+              <ProjectCard
+                language={language}
+                variant="featured"
+                project={{
+                  ...featuredProject,
+                  actionHref: mapProjectHref(featuredProject.actionHref),
+                }}
+                onOpen={getProjectOpen(featuredProject.actionHref)}
+              />
+            )}
 
-                return (
-                  <ProjectCard
-                    key={project.title}
-                    index={index}
-                    project={project}
-                    onOpen={
-                      slug && caseStudies[slug]
-                        ? () => setSelectedProjectSlug(slug)
-                        : undefined
-                    }
-                  />
-                );
-              })}
+            <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-2">
+              {secondaryProjects.map((project) => (
+                <ProjectCard
+                  key={project.title}
+                  language={language}
+                  variant="grid"
+                  project={{
+                    ...project,
+                    actionHref: mapProjectHref(project.actionHref),
+                  }}
+                  onOpen={getProjectOpen(project.actionHref)}
+                />
+              ))}
             </div>
 
-            <div className="mt-16 border-y border-white/10 py-8">
-              <h3 className="text-xl font-semibold text-white">
-                {copy.ui.careerHighlightsTitle}
-              </h3>
-              <div className="mt-8 grid md:grid-cols-3">
+            <div className="mt-5 overflow-hidden rounded-[4px] border border-line bg-surface">
+              <div className="border-b border-line bg-media px-5 py-2.5">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-subtle">
+                  {copy.ui.careerHighlightsTitle}
+                </h3>
+              </div>
+              <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
                 {copy.roadmap.map((item) => (
-                  <div
-                    key={item.quarter}
-                    className="border-t border-white/10 py-6 md:border-l md:border-t-0 md:px-7 md:py-0 md:first:border-l-0 md:first:pl-0"
-                  >
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-emerald-300">
+                  <div key={item.quarter} className="p-4 sm:px-5">
+                    <p className="font-mono text-[11px] font-medium text-accent">
                       {item.quarter}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-1 text-[12.5px] leading-5 text-secondary">
                       {item.title}
                     </p>
                   </div>
@@ -232,67 +529,64 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </section>
+        </SectionScene>
 
-        <section
+        {/* Scene 2: Experience & Skills */}
+        <SectionScene
           id="experience"
-          className={sectionShell}
+          position={getScenePosition(2, activeIndex)}
         >
           <div className={sectionContent}>
-            <SectionLabel>{copy.ui.experienceTitle}</SectionLabel>
-            <div className="grid gap-14 lg:grid-cols-[1.35fr_0.65fr] lg:gap-16">
-              <div>
-                <h2 className="text-balance text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
-                  {copy.ui.experienceTitle}
-                </h2>
-                <div className="mt-10 border-b border-white/10">
-                  {copy.experiences.map((item) => (
-                    <article
-                      key={item.role}
-                      className="border-t border-white/10 py-8"
-                    >
-                      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8">
-                        <div>
-                          <h3 className="text-lg font-semibold text-white">
-                            {item.role}
-                          </h3>
-                          <p className="mt-1 text-sm text-slate-400">
-                            {item.type}
-                          </p>
-                        </div>
-                        <p className="font-mono text-xs text-slate-500">
-                          {item.period}
-                        </p>
-                      </div>
-                      <ul className="mt-5 space-y-3">
+            <div className="mb-6">
+              <SectionLabel>{copy.ui.experienceTitle}</SectionLabel>
+              <h2 className="text-balance text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+                {copy.ui.experienceTitle}
+              </h2>
+            </div>
+
+            <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_0.65fr] lg:gap-10">
+              <div className="border-t border-line">
+                {copy.experiences.map((item) => (
+                  <article
+                    key={item.role}
+                    className="grid gap-2 border-b border-line py-5 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-5"
+                  >
+                    <p className="font-mono text-[11.5px] leading-5 text-subtle sm:pt-0.5">
+                      {item.period}
+                    </p>
+                    <div>
+                      <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-foreground">
+                        {item.role}
+                      </h3>
+                      <p className="mt-0.5 text-[12.5px] text-accent">
+                        {item.type}
+                      </p>
+                      <ul className="mt-2.5 space-y-1.5">
                         {item.details.map((detail) => (
                           <li
                             key={detail}
-                            className="relative pl-5 text-sm leading-7 text-slate-400 before:absolute before:left-0 before:top-[0.7rem] before:h-px before:w-2 before:bg-emerald-400"
+                            className="relative pl-3.5 text-[13px] leading-5 text-secondary before:absolute before:left-0 before:top-[0.6rem] before:h-px before:w-2 before:bg-line-strong"
                           >
                             {detail}
                           </li>
                         ))}
                       </ul>
-                    </article>
-                  ))}
-                </div>
+                    </div>
+                  </article>
+                ))}
               </div>
 
-              <aside className="lg:border-l lg:border-white/10 lg:pl-10">
-                <h2 className="text-2xl font-semibold text-white">
+              <aside className="rounded-[4px] border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-6 lg:self-start">
+                <h2 className="text-[15px] font-semibold text-foreground">
                   {copy.ui.skillsTitle}
                 </h2>
-                <div className="mt-6 border-b border-white/10">
+                <div className="mt-3 divide-y divide-line">
                   {copy.skills.map((group) => (
-                    <div
-                      key={group.category}
-                      className="border-t border-white/10 py-5"
-                    >
-                      <h3 className="text-sm font-semibold text-white">
+                    <div key={group.category} className="py-3 first:pt-0 last:pb-0">
+                      <h3 className="font-mono text-[11px] font-medium text-accent">
                         {group.category}
                       </h3>
-                      <p className="mt-3 text-sm leading-7 text-slate-400">
+                      <p className="mt-1.5 text-[12.5px] leading-5 text-secondary">
                         {group.items.join(" · ")}
                       </p>
                     </div>
@@ -301,30 +595,35 @@ export default function Home() {
               </aside>
             </div>
           </div>
-        </section>
+        </SectionScene>
 
-        <section
+        {/* Scene 3: About */}
+        <SectionScene
           id="about"
-          className={sectionShell}
+          alt
+          position={getScenePosition(3, activeIndex)}
         >
           <div className={sectionContent}>
-            <SectionLabel>{copy.ui.aboutTitle}</SectionLabel>
-            <div className="grid gap-12 border-t border-white/10 pt-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+            <div className="grid gap-8 rounded-[4px] border border-line-strong bg-surface p-6 sm:p-9 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12">
               <div>
-                <h2 className="text-balance text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
+                <SectionLabel>{copy.ui.aboutTitle}</SectionLabel>
+                <h2 className="text-balance text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
                   {copy.ui.aboutTitle}
                 </h2>
-                <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300">
+                <p className="mt-4 max-w-2xl text-[15px] leading-8 text-secondary">
                   {copy.ui.aboutBody}
                 </p>
               </div>
-              <div className="lg:border-l lg:border-white/10 lg:pl-10">
-                <h2 className="text-xl font-semibold text-white">
+              <div className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0">
+                <h3 className="text-base font-semibold text-foreground">
                   {copy.ui.currentFocusTitle}
-                </h2>
-                <ul className="mt-5 space-y-3">
+                </h3>
+                <ul className="mt-4 divide-y divide-line border-t border-line">
                   {copy.focusItems.map((item) => (
-                    <li key={item} className="border-t border-white/10 py-3 text-sm leading-6 text-slate-300">
+                    <li
+                      key={item}
+                      className="py-3 text-[13.5px] leading-6 text-secondary"
+                    >
                       {item}
                     </li>
                   ))}
@@ -332,69 +631,61 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </section>
+        </SectionScene>
 
-        <section
+        {/* Scene 4: Services & Credentials */}
+        <SectionScene
           id="services"
-          className={sectionShell}
+          position={getScenePosition(4, activeIndex)}
         >
           <div className={sectionContent}>
-            <SectionLabel>{copy.ui.servicesLabel}</SectionLabel>
-            <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+            <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-12">
               <div>
-                <h2 className="text-balance text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl">
-                  <span className="text-emerald-400">
-                    {copy.ui.servicesHeadingAccent}
-                  </span>{" "}
-                  {copy.ui.servicesHeadingText}
-                  <span className="block">
-                    {copy.ui.servicesHeadingLine}{" "}
-                    <span className="text-emerald-400">
-                      {copy.ui.servicesHeadingLineAccent}
-                    </span>
-                  </span>
+                <SectionLabel>{copy.ui.servicesLabel}</SectionLabel>
+                <h2 className="text-balance text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+                  {servicesHeading}
                 </h2>
               </div>
-              <p className="max-w-2xl text-base leading-8 text-slate-300 lg:pt-1">
+              <p className="max-w-xl text-sm leading-7 text-secondary">
                 {copy.ui.servicesIntro}
               </p>
             </div>
 
-            <div className="mt-14 border-t border-white/10 pt-8">
-              <h3 className="text-2xl font-semibold text-white">
+            <div className="mt-7">
+              <h3 className="font-mono text-[11.5px] font-medium uppercase tracking-[0.06em] text-subtle">
                 {copy.ui.capabilitiesTitle}
               </h3>
-              <div className="mt-6 grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {copy.services.map((service) => (
                   <ServiceCard key={service.title} service={service} />
                 ))}
               </div>
             </div>
 
-            <div className="mt-14 border-t border-white/10 pt-8">
-              <h3 className="text-2xl font-semibold text-white">
+            <div className="mt-7 border-t border-line pt-6">
+              <h3 className="font-mono text-[11.5px] font-medium uppercase tracking-[0.06em] text-subtle">
                 {copy.ui.credentialsTitle}
               </h3>
-              <div className="mt-6 grid gap-x-10 lg:grid-cols-3">
+              <div className="mt-3 grid gap-4 lg:grid-cols-3">
                 {copy.credentials.map((item) => (
                   <article
                     key={item.name}
-                    className="border-t border-white/10 py-6"
+                    className="rounded-[4px] border border-line bg-surface p-5"
                   >
-                    <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-emerald-300">
+                    <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-accent">
                       {item.name}
                     </h4>
-                    <p className="mt-3 text-lg font-semibold text-white">
+                    <p className="mt-2 text-[15px] font-semibold text-foreground">
                       {item.title}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                    <p className="mt-1 text-[12.5px] leading-5 text-muted">
                       {item.meta}
                     </p>
-                    <ul className="mt-5 space-y-3">
+                    <ul className="mt-3 space-y-1.5">
                       {item.features.map((feature) => (
                         <li
                           key={feature}
-                          className="relative pl-5 text-sm leading-6 text-slate-300 before:absolute before:left-0 before:top-[0.65rem] before:h-px before:w-2 before:bg-emerald-400"
+                          className="relative pl-3.5 text-[12.5px] leading-5 text-secondary before:absolute before:left-0 before:top-[0.6rem] before:h-px before:w-2 before:bg-accent"
                         >
                           {feature}
                         </li>
@@ -405,158 +696,215 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </section>
+        </SectionScene>
 
-        <section
+        {/* Scene 5: Contact & Footer */}
+        <SectionScene
           id="contact"
-          className={sectionShell}
+          alt
+          position={getScenePosition(5, activeIndex)}
         >
           <div className={sectionContent}>
-            <SectionLabel>{copy.ui.contactLabel}</SectionLabel>
-            <div className="grid gap-14 border-t border-white/10 pt-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-                <div>
-                  <h2 className="text-balance max-w-lg text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
-                    {copy.ui.contactTitle}
-                  </h2>
-                  <p className="mt-6 max-w-lg text-base leading-8 text-slate-300">
-                    {copy.ui.contactDescription}
+            <div className="grid items-start gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+              <div>
+                <SectionLabel>{copy.ui.contactLabel}</SectionLabel>
+                <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+                  {copy.ui.contactTitle}
+                </h2>
+                <p className="mt-3 max-w-md text-sm leading-7 text-secondary">
+                  {copy.ui.contactDescription}
+                </p>
+
+                <div className="mt-6">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    {copy.ui.contactSocialTitle}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-muted">
+                    {copy.ui.contactSocialDescription}
                   </p>
-
-                  <div className="mt-9">
-                    <h3 className="font-semibold text-white">
-                      {copy.ui.contactSocialTitle}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">
-                      {copy.ui.contactSocialDescription}
-                    </p>
-                    <div className="mt-5 border-b border-white/10">
-                      {socialLinks.map((item) => {
-                        const Icon = item.icon;
-
-                        return (
-                          <a
-                            key={item.label}
-                            href={item.href}
-                            target={item.external ? "_blank" : undefined}
-                            rel={item.external ? "noreferrer" : undefined}
-                            className="group flex min-h-14 items-center gap-3 border-t border-white/10 py-3 text-slate-300 transition hover:text-emerald-200"
-                          >
-                            <span className="shrink-0 text-lg text-emerald-300">
-                              <Icon aria-hidden="true" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-xs text-slate-500">
-                                {item.label}
-                              </span>
-                              <span className="block truncate text-sm font-semibold">
-                                {socialHandles[item.label]}
-                              </span>
-                            </span>
-                          </a>
-                        );
-                      })}
-                    </div>
+                  <div className="mt-3 border-t border-line">
+                    {socialLinks.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          target={item.external ? "_blank" : undefined}
+                          rel={item.external ? "noreferrer" : undefined}
+                          className="group flex items-center justify-between gap-3 border-b border-line py-2.5 text-sm transition"
+                        >
+                          <span className="flex items-center gap-2.5 text-xs text-muted">
+                            <Icon className="text-base text-accent" aria-hidden="true" />
+                            <span>{item.label}</span>
+                          </span>
+                          <span className="truncate text-[13px] font-medium text-foreground group-hover:text-accent">
+                            {socialHandles[item.label]}
+                          </span>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
+              </div>
 
-                <form
-                  onSubmit={handleContactSubmit}
-                  className="border-t border-white/10 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
-                >
-                  <h3 className="text-xl font-semibold text-white">
-                    {copy.ui.contactFormTitle}
-                  </h3>
+              <form
+                onSubmit={handleContactSubmit}
+                className="rounded-[4px] border border-line-strong bg-surface p-6"
+              >
+                <h3 className="text-base font-semibold text-foreground">
+                  {copy.ui.contactFormTitle}
+                </h3>
 
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                    <label className="text-sm font-medium text-slate-300">
-                      {copy.ui.contactNameLabel}
-                      <input
-                        required
-                        name="name"
-                        type="text"
-                        maxLength={120}
-                        autoComplete="name"
-                        placeholder={copy.ui.contactNamePlaceholder}
-                        className={contactInputClass}
-                      />
-                    </label>
-                    <label className="text-sm font-medium text-slate-300">
-                      {copy.ui.contactEmailLabel}
-                      <input
-                        required
-                        name="email"
-                        type="email"
-                        maxLength={254}
-                        autoComplete="email"
-                        placeholder={copy.ui.contactEmailPlaceholder}
-                        className={contactInputClass}
-                      />
-                    </label>
-                  </div>
-
-                  <label className="hidden" aria-hidden="true">
-                    Company
-                    <input name="company" tabIndex={-1} autoComplete="off" />
-                  </label>
-
-                  <label className="mt-5 block text-sm font-medium text-slate-300">
-                    {copy.ui.contactSubjectLabel}
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <label className="text-xs font-medium text-secondary">
+                    {copy.ui.contactNameLabel}
                     <input
                       required
-                      name="subject"
+                      name="name"
                       type="text"
-                      maxLength={160}
-                      placeholder={copy.ui.contactSubjectPlaceholder}
+                      maxLength={120}
+                      autoComplete="name"
+                      placeholder={copy.ui.contactNamePlaceholder}
                       className={contactInputClass}
                     />
                   </label>
-
-                  <label className="mt-5 block text-sm font-medium text-slate-300">
-                    {copy.ui.contactMessageLabel}
-                    <textarea
+                  <label className="text-xs font-medium text-secondary">
+                    {copy.ui.contactEmailLabel}
+                    <input
                       required
-                      name="message"
-                      rows={6}
-                      maxLength={4000}
-                      placeholder={copy.ui.contactMessagePlaceholder}
-                      className={`${contactInputClass} resize-y`}
+                      name="email"
+                      type="email"
+                      maxLength={254}
+                      autoComplete="email"
+                      placeholder={copy.ui.contactEmailPlaceholder}
+                      className={contactInputClass}
                     />
                   </label>
+                </div>
 
-                  <button
-                    type="submit"
-                    disabled={contactStatus === "sending"}
-                    className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 bg-emerald-400 px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-70"
+                <label className="hidden" aria-hidden="true">
+                  Company
+                  <input name="company" tabIndex={-1} autoComplete="off" />
+                </label>
+
+                <label className="mt-4 block text-xs font-medium text-secondary">
+                  {copy.ui.contactSubjectLabel}
+                  <input
+                    required
+                    name="subject"
+                    type="text"
+                    maxLength={160}
+                    placeholder={copy.ui.contactSubjectPlaceholder}
+                    className={contactInputClass}
+                  />
+                </label>
+
+                <label className="mt-4 block text-xs font-medium text-secondary">
+                  {copy.ui.contactMessageLabel}
+                  <textarea
+                    required
+                    name="message"
+                    rows={5}
+                    maxLength={4000}
+                    placeholder={copy.ui.contactMessagePlaceholder}
+                    className={`${contactInputClass} resize-y`}
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={contactStatus === "sending"}
+                  className="mt-5 flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-accent px-5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {contactStatus === "sending"
+                    ? contactCopy.sending
+                    : copy.ui.contactButton}
+                  <IoSendOutline className="text-base" aria-hidden="true" />
+                </button>
+                {contactNotice && (
+                  <p
+                    role="status"
+                    className={`mt-3 text-xs ${
+                      contactStatus === "sent" ? "text-accent" : "text-danger"
+                    }`}
                   >
-                    {contactStatus === "sending"
-                      ? contactCopy.sending
-                      : copy.ui.contactButton}
-                    <IoSendOutline className="text-lg" aria-hidden="true" />
-                  </button>
-                  {contactNotice && (
-                    <p
-                      role="status"
-                      className={`mt-4 text-sm ${
-                        contactStatus === "sent"
-                          ? "text-emerald-300"
-                          : "text-red-300"
-                      }`}
-                    >
-                      {contactNotice}
-                    </p>
-                  )}
-                </form>
-              </div>
-          </div>
-        </section>
+                    {contactNotice}
+                  </p>
+                )}
+              </form>
+            </div>
 
-        <Footer rights={copy.ui.footerRights} />
-        <CaseStudyModal
-          href={selectedStudyHref}
-          study={selectedStudy}
-          onClose={closeProject}
-        />
-      </div>
-    </main>
+            <Footer
+              rights={copy.ui.footerRights}
+              onGoHome={() => goToScene(0)}
+            />
+          </div>
+        </SectionScene>
+      </main>
+
+      {/* Fixed Bottom Scene Pager */}
+      <nav
+        aria-label="Section pager"
+        className="relative z-40 h-11 shrink-0 border-t border-line bg-background"
+      >
+        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <p className="min-w-0 truncate font-mono text-[11.5px] text-muted sm:min-w-[150px]">
+            <strong className="font-semibold text-foreground">
+              {activeIndex + 1} / {SCENE_IDS.length}
+            </strong>{" "}
+            · {pagerLabels.names[activeIndex]}
+          </p>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            {SCENE_IDS.map((id, idx) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={pagerLabels.names[idx]}
+                aria-current={idx === activeIndex ? "step" : undefined}
+                onClick={() => goToScene(idx)}
+                className="group flex h-5 w-7 cursor-pointer items-center p-0"
+              >
+                <span
+                  className={`block w-full transition ${
+                    idx === activeIndex
+                      ? "h-[3px] bg-accent"
+                      : "h-[2px] bg-line-strong group-hover:bg-muted"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:min-w-[150px]">
+            <button
+              type="button"
+              disabled={activeIndex === 0}
+              onClick={() => goToScene(activeIndex - 1)}
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[4px] border border-line-strong bg-surface px-2.5 text-[11.5px] font-medium text-secondary transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <IoArrowUpOutline aria-hidden="true" />
+              <span>{pagerLabels.prev}</span>
+            </button>
+            <button
+              type="button"
+              disabled={activeIndex === SCENE_IDS.length - 1}
+              onClick={() => goToScene(activeIndex + 1)}
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[4px] border border-line-strong bg-surface px-2.5 text-[11.5px] font-medium text-secondary transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <span>{pagerLabels.next}</span>
+              <IoArrowDownOutline aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <CaseStudyModal
+        href={selectedStudyHref}
+        study={selectedStudy}
+        language={language}
+        onClose={closeProject}
+      />
+    </div>
   );
 }

@@ -19,14 +19,24 @@ import type { IconType } from "react-icons";
 
 export type Project = {
   title: string;
+  category?: string;
   status: string;
+  problem?: string;
   context: string;
   role: string;
   stack: string[];
   responsibilities: string[];
   actionLabel: string;
   actionHref?: string;
+  liveUrl?: string;
   visual: string;
+  screenshot?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    caption?: string;
+  };
 };
 
 export type Service = {
@@ -138,6 +148,18 @@ export const content = {
         ],
       },
       {
+        role: "OutSystems Developer",
+        period: "Sep 2026 - Present",
+        type: "CaritaHub",
+        details: [
+          "Develop, enhance, and maintain a healthcare and residential care management platform using OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, and JSON.",
+          "Built configurable Center Board and Ward Board dashboards with drag-and-drop widget ordering, visibility settings, personalised layouts, role-based access and Staff Type defaults, persistent preferences, client-side caching, and configuration audit logs.",
+          "Optimised PostgreSQL queries with Advanced SQL, CTEs, joins, filtering, aggregation, and JSON/JSONB processing; reduced repeated server requests through configuration caching and data retrieval based on visible widgets.",
+          "Developed and enhanced reports for Nursing Care Plans, medication monitoring, intake and output records, vital measurements, overdue forms, care operations, and referral data from the BRIGHT integration, including date calculations, timezone adjustments, JSON processing, and status tracking.",
+          "Investigate bed occupancy, episode management, medication scheduling, dashboard configuration, and data consistency issues; collaborate with QA testers and stakeholders to reproduce defects, validate business logic and fixes, and prepare application releases.",
+        ],
+      },
+      {
         role: "Enterprise OutSystems Developer",
         period: "Aug 2022 - Oct 2025",
         type: "Wilmar Consultancy Services | Medan, Indonesia | On-site",
@@ -202,7 +224,9 @@ export const content = {
       {
         category: "Enterprise & Low-Code",
         items: [
+          "OutSystems Developer Cloud (ODC)",
           "OutSystems O11",
+          "Advanced SQL",
           "Reactive Web",
           "Traditional Web",
           "Service Studio",
@@ -214,6 +238,99 @@ export const content = {
       },
     ] satisfies SkillGroup[],
     projects: [
+      {
+        title: "Personal Finance Application",
+        status: "Completed · Personal Use",
+        problem:
+          "My wife and I wanted a shared view of our finances, without having to keep asking each other how much money was left.",
+        context:
+          "A private web and mobile app for recording income and expenses, organising accounts and categories, and checking our recorded balances in one place.",
+        role: "Full-Stack Developer",
+        stack: [
+          "Next.js",
+          "React Native",
+          "TypeScript",
+          "Prisma",
+          "Supabase",
+          "PostgreSQL",
+        ],
+        responsibilities: [
+          "Built authenticated web and React Native experiences for accounts, categories, and transactions.",
+          "Designed the relational data structure and dashboard reporting for financial records.",
+          "Completed the product for private personal use; commercial features and public onboarding are outside the current scope.",
+        ],
+        actionLabel: "View Case Study",
+        actionHref: "/projects/personal-finance-application",
+        liveUrl: "https://finance.murtamadpratama.my.id",
+        visual: "finance",
+        screenshot: {
+          src: "/assets/finance-dashboard.png",
+          alt: "YourFinance dashboard preview with fictional balances, income, expenses, a family wallet, and category allocations.",
+          width: 1440,
+          height: 1100,
+          caption: "Static dashboard preview using fictional data.",
+        },
+      },
+      {
+        title: "Congklak Kita",
+        category: "Interactive Web Game",
+        status: "Completed",
+        problem:
+          "I missed playing congklak, but did not want to buy and store a physical board. I wanted an easy way to play wherever I am.",
+        context:
+          "A browser-based congklak game for two local players on one device, making the game portable without a physical board or seeds.",
+        role: "Frontend Developer",
+        stack: [
+          "Next.js App Router",
+          "React",
+          "TypeScript",
+          "CSS",
+          "Web Audio API",
+          "HTML Canvas",
+          "localStorage",
+          "Vitest",
+          "Playwright",
+        ],
+        responsibilities: [
+          "Local two-player matches with a 50:50 name draw, animated sowing and captures, a rotating board, and a 60-second decision timer.",
+          "Carryover rounds, kelong markers, local progress, match statistics, and 1080×1920 Instagram Story PNG export.",
+        ],
+        actionLabel: "View Case Study",
+        actionHref: "/projects/congklak-kita",
+        liveUrl: "https://congklak-kita.murtamadpratama.my.id/",
+        visual: "congklak",
+        screenshot: {
+          src: "/assets/congklak-kita.png",
+          alt: "Congklak Kita in round two, showing the wooden board, seeds, kelong markers, and decision timer.",
+          width: 1280,
+          height: 1063,
+        },
+      },
+      {
+        title: "CaritaHub",
+        category: "Healthcare Management Platform",
+        status: "Ongoing",
+        problem:
+          "Staff need a quick view of care data without repeatedly navigating to its main pages.",
+        context:
+          "Configurable Center Board and Ward Board dashboards bring relevant care and referral information into one view, with access and layouts tailored to staff needs.",
+        role: "OutSystems Developer",
+        stack: [
+          "OutSystems Developer Cloud (ODC)",
+          "PostgreSQL",
+          "Advanced SQL",
+          "JavaScript",
+          "CSS",
+          "JSON",
+        ],
+        responsibilities: [
+          "Built configurable Center Board and Ward Board dashboards with drag-and-drop widgets, Staff Type defaults, role-based access, saved layouts, caching, and audit logs.",
+          "Optimised PostgreSQL reporting and visible-widget data retrieval, enhanced care and referral reports, investigated defects, and supported QA validation and releases.",
+        ],
+        actionLabel: "View Case Study",
+        actionHref: "/projects/caritahub",
+        visual: "healthcare",
+      },
       {
         title: "Protected Digital Product Platform",
         status: "Private Project",
@@ -252,22 +369,6 @@ export const content = {
         actionLabel: "View Case Study",
         actionHref: "/projects/inspire-robotics-challenge-platform",
         visual: "challenge",
-      },
-      {
-        title: "Personal Finance Application",
-        status: "Ongoing",
-        context:
-          "Organizes accounts, categories, transactions, and dashboard reporting in one relational system.",
-        role: "Full-Stack Developer",
-        stack: ["Next.js", "TypeScript", "Prisma", "Supabase", "PostgreSQL"],
-        responsibilities: [
-          "Built authentication, accounts, categories, transactions, API routes, and dashboard reporting.",
-          "Designed the relational data structure for financial records.",
-          "React Native integration remains a possible future phase.",
-        ],
-        actionLabel: "View Case Study",
-        actionHref: "/projects/personal-finance-application",
-        visual: "finance",
       },
     ] satisfies Project[],
     roadmap: [
@@ -383,7 +484,7 @@ export const content = {
       workLabel: "My Work",
       projectsTitle: "Selected Work",
       projectsDescription:
-        "A closer look at systems where I translated workflows into authentication, relational data, role-based access, and production-ready delivery.",
+        "Real problems, the decisions behind my work, and the software I build or improve to address them.",
       careerHighlightsTitle: "Enterprise Highlights",
       projectCtaTitle:
         "I turn business workflows into reliable software systems.",
@@ -459,6 +560,18 @@ export const content = {
         ],
       },
       {
+        role: "OutSystems Developer",
+        period: "Sep 2026 - Sekarang",
+        type: "CaritaHub",
+        details: [
+          "Mengembangkan, meningkatkan, dan memelihara platform manajemen layanan kesehatan dan perawatan residensial dengan OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, dan JSON.",
+          "Membangun dashboard Center Board dan Ward Board yang dapat dikonfigurasi, mencakup urutan widget melalui drag-and-drop, pengaturan visibilitas, tata letak personal, akses berbasis peran dan konfigurasi default sesuai Staff Type, preferensi tersimpan, cache di sisi klien, serta audit log perubahan konfigurasi.",
+          "Mengoptimalkan query PostgreSQL menggunakan Advanced SQL, CTE, join, filter, agregasi, dan pemrosesan JSON/JSONB; mengurangi permintaan server berulang melalui cache konfigurasi dan pengambilan data berdasarkan widget yang ditampilkan.",
+          "Mengembangkan dan menyempurnakan laporan Nursing Care Plan, pemantauan obat, catatan asupan dan keluaran, pengukuran tanda vital, formulir yang melewati tenggat, operasional perawatan, serta data rujukan dari integrasi BRIGHT, termasuk perhitungan tanggal, penyesuaian zona waktu, pemrosesan JSON, dan pelacakan status.",
+          "Menyelidiki masalah okupansi tempat tidur, manajemen episode perawatan, penjadwalan obat, konfigurasi dashboard, dan konsistensi data; berkolaborasi dengan QA dan stakeholder untuk mereproduksi bug, memvalidasi logika bisnis serta perbaikan, dan mempersiapkan rilis aplikasi.",
+        ],
+      },
+      {
         role: "Enterprise OutSystems Developer",
         period: "Agu 2022 - Okt 2025",
         type: "Wilmar Consultancy Services | Medan, Indonesia | On-site",
@@ -523,7 +636,9 @@ export const content = {
       {
         category: "Enterprise & Low-Code",
         items: [
+          "OutSystems Developer Cloud (ODC)",
           "OutSystems O11",
+          "Advanced SQL",
           "Reactive Web",
           "Traditional Web",
           "Service Studio",
@@ -535,6 +650,99 @@ export const content = {
       },
     ] satisfies SkillGroup[],
     projects: [
+      {
+        title: "Personal Finance Application",
+        status: "Selesai · Digunakan Pribadi",
+        problem:
+          "Saya dan istri ingin sama-sama tahu kondisi keuangan kami, tanpa harus terus bertanya berapa uang yang masih tersisa.",
+        context:
+          "Aplikasi web dan mobile pribadi untuk mencatat pemasukan serta pengeluaran, mengelompokkan akun dan kategori uang, serta melihat saldo tercatat dalam satu tempat.",
+        role: "Full-Stack Developer",
+        stack: [
+          "Next.js",
+          "React Native",
+          "TypeScript",
+          "Prisma",
+          "Supabase",
+          "PostgreSQL",
+        ],
+        responsibilities: [
+          "Membangun pengalaman web dan React Native terautentikasi untuk akun, kategori, dan transaksi.",
+          "Merancang struktur data relasional dan laporan dashboard untuk catatan keuangan.",
+          "Menyelesaikan produk untuk penggunaan pribadi; fitur komersial dan onboarding publik berada di luar scope saat ini.",
+        ],
+        actionLabel: "Lihat Studi Kasus",
+        actionHref: "/projects/personal-finance-application",
+        liveUrl: "https://finance.murtamadpratama.my.id",
+        visual: "finance",
+        screenshot: {
+          src: "/assets/finance-dashboard.png",
+          alt: "Preview dashboard YourFinance dengan saldo, pemasukan, pengeluaran, dompet keluarga, dan alokasi kategori fiktif.",
+          width: 1440,
+          height: 1100,
+          caption: "Preview statis dashboard menggunakan data dummy.",
+        },
+      },
+      {
+        title: "Congklak Kita",
+        category: "Interactive Web Game",
+        status: "Selesai",
+        problem:
+          "Saya kangen bermain congklak, tetapi tidak ingin membeli dan menyimpan papan fisiknya. Saya ingin bisa memainkannya dengan praktis di mana saja.",
+        context:
+          "Permainan congklak di browser untuk dua pemain lokal pada satu perangkat, sehingga bisa dimainkan tanpa membawa papan atau biji fisik.",
+        role: "Frontend Developer",
+        stack: [
+          "Next.js App Router",
+          "React",
+          "TypeScript",
+          "CSS",
+          "Web Audio API",
+          "HTML Canvas",
+          "localStorage",
+          "Vitest",
+          "Playwright",
+        ],
+        responsibilities: [
+          "Pertandingan dua pemain lokal dengan undian nama 50:50, animasi tabur dan tembak, papan berputar, serta timer berpikir 60 detik.",
+          "Ronde bermodal lumbung sebelumnya, penanda kelong, progres lokal, statistik pertandingan, dan ekspor PNG Instagram Story 1080×1920.",
+        ],
+        actionLabel: "Lihat Studi Kasus",
+        actionHref: "/projects/congklak-kita",
+        liveUrl: "https://congklak-kita.murtamadpratama.my.id/",
+        visual: "congklak",
+        screenshot: {
+          src: "/assets/congklak-kita.png",
+          alt: "Congklak Kita pada ronde kedua, menampilkan papan kayu, biji, penanda kelong, dan timer berpikir.",
+          width: 1280,
+          height: 1063,
+        },
+      },
+      {
+        title: "CaritaHub",
+        category: "Platform Manajemen Layanan Kesehatan",
+        status: "Berjalan",
+        problem:
+          "Staf membutuhkan ringkasan data perawatan dengan cepat tanpa harus berulang kali membuka halaman utama data tersebut.",
+        context:
+          "Dashboard Center Board dan Ward Board menyajikan data perawatan serta rujukan yang relevan dalam satu tampilan, dengan akses dan tata letak sesuai kebutuhan staf.",
+        role: "OutSystems Developer",
+        stack: [
+          "OutSystems Developer Cloud (ODC)",
+          "PostgreSQL",
+          "Advanced SQL",
+          "JavaScript",
+          "CSS",
+          "JSON",
+        ],
+        responsibilities: [
+          "Membangun dashboard Center Board dan Ward Board dengan widget drag-and-drop, konfigurasi default Staff Type, akses berbasis peran, tata letak tersimpan, cache, dan audit log.",
+          "Mengoptimalkan laporan PostgreSQL dan pengambilan data sesuai widget yang ditampilkan, meningkatkan laporan perawatan dan rujukan, menyelidiki bug, serta mendukung validasi QA dan rilis.",
+        ],
+        actionLabel: "Lihat Studi Kasus",
+        actionHref: "/projects/caritahub",
+        visual: "healthcare",
+      },
       {
         title: "Protected Digital Product Platform",
         status: "Proyek Privat",
@@ -573,22 +781,6 @@ export const content = {
         actionLabel: "Lihat Studi Kasus",
         actionHref: "/projects/inspire-robotics-challenge-platform",
         visual: "challenge",
-      },
-      {
-        title: "Personal Finance Application",
-        status: "Berjalan",
-        context:
-          "Mengelola akun, kategori, transaksi, dan laporan dashboard dalam satu sistem relasional.",
-        role: "Full-Stack Developer",
-        stack: ["Next.js", "TypeScript", "Prisma", "Supabase", "PostgreSQL"],
-        responsibilities: [
-          "Membangun autentikasi, akun, kategori, transaksi, API routes, dan dashboard reporting.",
-          "Merancang struktur data relasional untuk catatan keuangan.",
-          "Integrasi React Native masih menjadi kemungkinan untuk fase berikutnya.",
-        ],
-        actionLabel: "Lihat Studi Kasus",
-        actionHref: "/projects/personal-finance-application",
-        visual: "finance",
       },
     ] satisfies Project[],
     roadmap: [
@@ -704,7 +896,7 @@ export const content = {
       workLabel: "Karya Saya",
       projectsTitle: "Karya Pilihan",
       projectsDescription:
-        "Tiga sistem yang menunjukkan bagaimana saya menerjemahkan workflow menjadi autentikasi, data relasional, role-based access, dan delivery siap produksi.",
+        "Masalah nyata, keputusan di balik pekerjaan saya, serta software yang saya bangun atau tingkatkan untuk mengatasinya.",
       careerHighlightsTitle: "Pencapaian Enterprise",
       projectCtaTitle:
         "Saya mengubah workflow bisnis menjadi sistem software yang reliable.",

@@ -1,39 +1,71 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050910;
-  --foreground: #f8fafc;
-  --font-app-sans: var(--font-poppins), Arial, Helvetica, sans-serif;
-  --font-app-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+  --background: #0b0c0f;
+  --section-alt: #0f1116;
+  --surface: #12141a;
+  --media: #181b22;
+  --hover: #181b22;
+  --foreground: #f1f3f5;
+  --secondary: #b4bcc8;
+  --muted: #7d8796;
+  --subtle: #7d8796;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --accent: #4f8cff;
+  --accent-hover: #74a5ff;
+  --on-accent: #071124;
+  --danger: #fca5a5;
+  --dialog-backdrop: rgb(4 6 10 / 0.8);
+  --dialog-shadow: rgb(0 0 0 / 0.55);
+  --font-app-sans: var(--font-inter), "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-app-mono: var(--font-jetbrains-mono), Consolas, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f4f4f1;
+  --section-alt: #ecece7;
+  --surface: #ffffff;
+  --media: #eaeae5;
+  --hover: #eaeae5;
+  --foreground: #111318;
+  --secondary: #3f4652;
+  --muted: #68707d;
+  --subtle: #68707d;
+  --line: rgb(17 19 24 / 0.1);
+  --line-strong: rgb(17 19 24 / 0.2);
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+  --dialog-backdrop: rgb(17 19 24 / 0.45);
+  --dialog-shadow: rgb(17 19 24 / 0.18);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-section-alt: var(--section-alt);
   --color-foreground: var(--foreground);
-  --color-slate-50: #f7f9fc;
-  --color-slate-100: #eef2f8;
-  --color-slate-200: #dce4f0;
-  --color-slate-300: #c1cddd;
-  --color-slate-400: #8fa0b5;
-  --color-slate-500: #687a91;
-  --color-slate-600: #4a5b70;
-  --color-slate-700: #304156;
-  --color-slate-800: #1b2c40;
-  --color-slate-900: #0d2033;
-  --color-slate-950: #070b12;
-  --color-emerald-100: #dcecff;
-  --color-emerald-200: #b9d8ff;
-  --color-emerald-300: #7dd3fc;
-  --color-emerald-400: #38bdf8;
-  --color-emerald-500: #0ea5e9;
-  --color-emerald-600: #0284c7;
-  --color-emerald-700: #2457a4;
-  --color-emerald-800: #1e4680;
-  --color-emerald-900: #19365e;
-  --color-emerald-950: #0c213f;
-  --color-teal-400: #72b5ff;
+  --color-surface: var(--surface);
+  --color-media: var(--media);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-hover: var(--hover);
+  --color-danger: var(--danger);
   --font-sans: var(--font-app-sans);
   --font-mono: var(--font-app-mono);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -43,23 +75,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-}
-
-* {
-  box-sizing: border-box;
-}
-
 ::selection {
-  background: rgba(56, 189, 248, 0.34);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--foreground);
 }
 
 :focus-visible {
-  outline: 3px solid #7dd3fc;
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 summary::-webkit-details-marker {
@@ -70,58 +93,147 @@ summary::-webkit-details-marker {
   text-wrap: balance;
 }
 
+/* =========================================
+   Interactive Deck Scenes (Homepage Only)
+   ========================================= */
+.deck-scene {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--background);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+  will-change: transform, opacity;
+}
+
+.deck-scene.is-alt {
+  background: var(--section-alt);
+}
+
+.deck-scene.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.deck-scene.is-above {
+  opacity: 0;
+  transform: translateY(-36px) scale(0.99);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deck-scene.is-below {
+  opacity: 0;
+  transform: translateY(36px) scale(0.99);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deck-scene::-webkit-scrollbar {
+  width: 6px;
+}
+
+.deck-scene::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.deck-scene::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+/* =========================================
+   Theme Toggle Icons
+   ========================================= */
+.theme-icon-sun,
+.theme-icon-moon {
+  grid-area: 1 / 1;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.theme-icon-moon,
+:root[data-theme="light"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-35deg) scale(0.65);
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+/* =========================================
+   Garage-Door Case Study Modal
+   ========================================= */
+.case-study-dialog {
+  transform-origin: top center;
+  box-shadow: 0 24px 90px var(--dialog-shadow);
+}
+
 .case-study-dialog[open] {
-  animation: modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: panel-roll-down 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .case-study-dialog::backdrop {
-  background: rgba(2, 6, 12, 0.84);
-  animation: backdrop-in 200ms ease-out;
+  background: var(--dialog-backdrop);
+  animation: backdrop-in 280ms ease-out both;
 }
 
 .case-study-dialog.is-closing {
-  animation: modal-out 160ms ease-in forwards;
+  animation: panel-roll-up 300ms cubic-bezier(0.4, 0, 0.85, 0.4) forwards;
 }
 
 .case-study-dialog.is-closing::backdrop {
-  animation: backdrop-out 160ms ease-in forwards;
+  animation: backdrop-out 280ms ease-in forwards;
 }
 
-@keyframes modal-in {
+@keyframes panel-roll-down {
   from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-18px);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    clip-path: inset(0 0 0% 0);
+    transform: translateY(0);
   }
 }
 
-@keyframes modal-out {
+@keyframes panel-roll-up {
+  from {
+    clip-path: inset(0 0 0% 0);
+    transform: translateY(0);
+  }
   to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-18px);
   }
 }
 
 @keyframes backdrop-in {
   from {
-    background: rgba(2, 6, 12, 0);
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
 @keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
   to {
-    background: rgba(2, 6, 12, 0);
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
@@ -129,6 +241,16 @@ summary::-webkit-details-marker {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  .deck-scene {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+  }
+
+  .deck-scene.is-above,
+  .deck-scene.is-below {
+    transform: none !important;
   }
 
   .case-study-dialog,
