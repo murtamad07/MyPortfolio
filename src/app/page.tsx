@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import Header from "@/components/Header";
@@ -9,7 +9,7 @@ import {
   IoCloudUploadOutline,
   IoSendOutline,
 } from "react-icons/io5";
-import { caseStudies } from "@/lib/case-studies";
+import { caseStudies, getCaseStudy } from "@/lib/case-studies";
 import { content, socialLinks } from "@/lib/content";
 import {
   contactInputClass,
@@ -25,6 +25,27 @@ import { Footer } from "@/components/footer";
 
 type Language = "en" | "id";
 
+function subscribeLanguage(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener("portfolio-language-change", onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener("portfolio-language-change", onChange);
+  };
+}
+
+function getLanguage(): Language {
+  return new URLSearchParams(window.location.search).get("lang") === "id" ? "id" : "en";
+}
+
+function setLanguage(language: Language) {
+  const url = new URL(window.location.href);
+  if (language === "id") url.searchParams.set("lang", "id");
+  else url.searchParams.delete("lang");
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event("portfolio-language-change"));
+}
+
 const socialHandles: Record<string, string> = {
   GitHub: "@murtamad07",
   LinkedIn: "Murtamad Pratama",
@@ -36,7 +57,7 @@ const socialHandles: Record<string, string> = {
 };
 
 export default function Home() {
-  const [language, setLanguage] = useState<Language>("en");
+  const language = useSyncExternalStore<Language>(subscribeLanguage, getLanguage, () => "en");
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string | null>(
     null,
   );
@@ -45,10 +66,10 @@ export default function Home() {
   >("idle");
   const copy = content[language];
   const selectedStudy = selectedProjectSlug
-    ? caseStudies[selectedProjectSlug] ?? null
+    ? getCaseStudy(selectedProjectSlug, language) ?? null
     : null;
   const selectedStudyHref = selectedProjectSlug
-    ? `/projects/${selectedProjectSlug}`
+    ? `/projects/${selectedProjectSlug}${language === "id" ? "?lang=id" : ""}`
     : null;
   const closeProject = useCallback(() => setSelectedProjectSlug(null), []);
 
@@ -200,7 +221,12 @@ export default function Home() {
                   <ProjectCard
                     key={project.title}
                     index={index}
-                    project={project}
+                    project={{
+                      ...project,
+                      actionHref: project.actionHref
+                        ? `${project.actionHref}${language === "id" ? "?lang=id" : ""}`
+                        : undefined,
+                    }}
                     onOpen={
                       slug && caseStudies[slug]
                         ? () => setSelectedProjectSlug(slug)
@@ -554,6 +580,7 @@ export default function Home() {
         <CaseStudyModal
           href={selectedStudyHref}
           study={selectedStudy}
+          language={language}
           onClose={closeProject}
         />
       </div>

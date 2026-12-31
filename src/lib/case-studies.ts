@@ -1,5 +1,10 @@
+import type { Project } from "@/lib/content";
+
+export type CaseStudyLanguage = "en" | "id";
+
 export type CaseStudy = {
   title: string;
+  category?: string;
   status: string;
   overview: string;
   problem: string;
@@ -10,12 +15,70 @@ export type CaseStudy = {
   workflow: string[];
   decisions: string[];
   challenges: string[];
-  visualNote: string;
+  visualNote?: string;
+  screenshot?: Project["screenshot"];
+  results?: string[];
   technologies: string[];
   liveUrl?: string;
 };
 
 export const caseStudies: Record<string, CaseStudy> = {
+  "congklak-kita": {
+    title: "Congklak Kita",
+    category: "Interactive Web Game",
+    status: "Completed",
+    overview:
+      "A traditional Indonesian game brought to life through an interactive digital experience. Congklak Kita is a local two-player game on one device, bringing traditional play to the browser through animated seeds, sound effects, a board that follows each player's turn, and multi-round matches.",
+    problem:
+      "Bring the shared experience of traditional congklak to the browser while keeping the rules, animations, timer, and progress consistent across rounds and screen sizes.",
+    role: "Frontend Developer",
+    responsibilities: [
+      "Built the game engine, match flow, responsive interface, and browser-based audio and result export.",
+      "Implemented local progress storage, checkpoint validation, and unit and browser test coverage.",
+    ],
+    approach: [
+      "A pure TypeScript game engine stays independent of React and the interface.",
+      "Animations replay engine events so sowing and captures remain consistent with the rules.",
+      "Match logic, progress storage, and presentation are separate concerns; all gameplay runs in the browser.",
+    ],
+    access: [],
+    workflow: [
+      "A name roller selects the first player with a 50:50 chance. Players sow clockwise, pick up seeds again, capture opposite seeds, and earn another turn when the last seed lands in their own store.",
+      "Later rounds are funded from the previous stores. Unfunded pits become kelong and are skipped when sowing, with paper, stone, or seed markers.",
+      "Players choose board and seed styles, with sowing and capture animations and material-specific sound effects.",
+      "Replay the match, reset to the starting menu, or surrender, each with confirmation.",
+      "Match results show rounds played, capture statistics, and each player's highest kelong count. Export a 1080×1920 Instagram Story PNG or print the results.",
+    ],
+    decisions: [
+      "The 60-second decision timer pauses during animations and while the rules are open.",
+      "localStorage preserves completed round results and the active round's opening. Reloading restarts an unfinished round from that opening rather than restoring individual moves.",
+      "Validate saved checkpoints and preserve the total of 98 game seeds.",
+    ],
+    challenges: [
+      "Coordinate sowing, captures, board rotation, and the decision timer without letting presentation diverge from engine state.",
+      "Keep the interface usable on desktop and portrait or landscape phones, with keyboard navigation and reduced-motion support.",
+    ],
+    results: [
+      "At implementation completion, 91 unit tests and 37 browser tests passed, and the production build succeeded.",
+    ],
+    screenshot: {
+      src: "/assets/congklak-kita.png",
+      alt: "Congklak Kita in round two, showing the wooden board, seeds, kelong markers, and decision timer.",
+      width: 1280,
+      height: 1063,
+    },
+    technologies: [
+      "Next.js App Router",
+      "React",
+      "TypeScript",
+      "CSS",
+      "Web Audio API",
+      "HTML Canvas",
+      "localStorage",
+      "Vitest",
+      "Playwright",
+    ],
+  },
   "protected-digital-product-platform": {
     title: "Protected Digital Product Platform",
     status: "Private project",
@@ -144,19 +207,118 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 };
 
-export function caseStudySections(study: CaseStudy) {
-  return [
-    ["Overview", [study.overview]],
-    ["The problem", [study.problem]],
-    ["My role", [study.role]],
-    ["Responsibilities", study.responsibilities],
-    ["Architecture / technical approach", study.approach],
-    ["Authentication and authorization", study.access],
-    ["Data model / workflow", study.workflow],
-    ["Key technical decisions", study.decisions],
-    ["Challenges", study.challenges],
-    ["Current status", [study.status]],
-    ["Screenshots or diagrams", [study.visualNote]],
-    ["Technologies used", study.technologies],
+const indonesianCaseStudies: Record<string, CaseStudy> = {
+  "congklak-kita": {
+    ...caseStudies["congklak-kita"],
+    status: "Selesai",
+    overview:
+      "Permainan tradisional Indonesia dalam pengalaman digital interaktif. Congklak Kita adalah permainan congklak untuk dua pemain lokal pada satu perangkat. Aplikasi ini membawa pengalaman bermain tradisional ke browser melalui animasi perpindahan biji, efek suara, papan yang mengikuti giliran pemain, serta sistem pertandingan beberapa ronde.",
+    problem:
+      "Membawa pengalaman bermain congklak bersama ke browser sambil menjaga aturan, animasi, timer, dan progres tetap konsisten di berbagai ronde serta ukuran layar.",
+    role: "Pengembang Frontend",
+    responsibilities: [
+      "Membangun engine permainan, alur pertandingan, antarmuka responsif, serta audio dan ekspor hasil di browser.",
+      "Mengimplementasikan penyimpanan progres lokal, validasi checkpoint, serta pengujian unit dan browser.",
+    ],
+    approach: [
+      "Engine permainan TypeScript murni terpisah dari React dan antarmuka.",
+      "Animasi mengikuti event dari engine agar gerakan tabur dan tembak tetap konsisten dengan aturan permainan.",
+      "Logika pertandingan, penyimpanan progres, dan tampilan dipisahkan; seluruh proses gameplay berjalan di browser.",
+    ],
+    workflow: [
+      "Roller nama memilih pemain pertama dengan peluang 50:50. Pemain menabur searah jarum jam, mengambil ulang biji, menembak biji lawan, dan mendapat bonus giliran saat biji terakhir masuk lumbung sendiri.",
+      "Ronde berikutnya menggunakan modal dari lumbung sebelumnya. Lubang yang tidak mendapat modal menjadi kelong dan dilewati saat menabur, dengan pilihan penanda kertas, batu, atau biji-bijian.",
+      "Pemain dapat memilih tampilan papan dan biji, dengan animasi tabur serta tembak dan efek suara sesuai material.",
+      "Ulang pertandingan, reset ke menu awal, dan menyerah masing-masing dilengkapi konfirmasi.",
+      "Hasil pertandingan menampilkan jumlah ronde, statistik tembakan, dan kelong terbanyak setiap pemain. Hasil dapat diunduh sebagai PNG Instagram Story 1080×1920 atau dicetak.",
+    ],
+    decisions: [
+      "Timer berpikir 60 detik dijeda selama animasi dan saat membaca aturan.",
+      "localStorage mempertahankan hasil ronde yang selesai dan kondisi pembukaan ronde aktif. Saat halaman dimuat ulang, ronde yang belum selesai diulang dari pembukaannya, tanpa memulihkan setiap langkah.",
+      "Checkpoint divalidasi dan total 98 biji permainan tetap dijaga.",
+    ],
+    challenges: [
+      "Menyelaraskan animasi tabur, tembak, rotasi papan, dan timer berpikir agar tampilan selalu mengikuti kondisi engine.",
+      "Menjaga antarmuka tetap nyaman di desktop dan HP portrait maupun landscape, dengan navigasi keyboard dan dukungan reduced motion.",
+    ],
+    results: [
+      "Saat implementasi selesai, 91 tes unit dan 37 tes browser lulus, serta build produksi berhasil.",
+    ],
+    screenshot: {
+      src: "/assets/congklak-kita.png",
+      alt: "Congklak Kita pada ronde kedua, menampilkan papan kayu, biji, penanda kelong, dan timer berpikir.",
+      width: 1280,
+      height: 1063,
+    },
+  },
+};
+
+export function getCaseStudy(slug: string, language: CaseStudyLanguage = "en") {
+  return (language === "id" ? indonesianCaseStudies[slug] : undefined) ?? caseStudies[slug];
+}
+
+export const caseStudyCopy = {
+  en: {
+    title: "Case study",
+    close: "Close case study",
+    openPage: "Open permanent case study page",
+    back: "Back to selected work",
+    sections: {
+      overview: "Overview",
+      problem: "The problem",
+      role: "My role",
+      responsibilities: "Responsibilities",
+      approach: "Architecture / technical approach",
+      access: "Authentication and authorization",
+      workflow: "Data model / workflow",
+      decisions: "Key technical decisions",
+      challenges: "Challenges",
+      results: "Results / validation",
+      status: "Current status",
+      visuals: "Screenshots or diagrams",
+      technologies: "Technologies used",
+    },
+  },
+  id: {
+    title: "Studi kasus",
+    close: "Tutup studi kasus",
+    openPage: "Buka halaman detail studi kasus",
+    back: "Kembali ke karya pilihan",
+    sections: {
+      overview: "Ringkasan",
+      problem: "Tujuan dan permasalahan",
+      role: "Peran saya",
+      responsibilities: "Tanggung jawab",
+      approach: "Arsitektur / pendekatan teknis",
+      access: "Autentikasi dan otorisasi",
+      workflow: "Model data / alur kerja",
+      decisions: "Keputusan teknis utama",
+      challenges: "Tantangan",
+      results: "Hasil / validasi",
+      status: "Status saat ini",
+      visuals: "Screenshot atau diagram",
+      technologies: "Teknologi yang digunakan",
+    },
+  },
+};
+
+export function caseStudySections(study: CaseStudy, language: CaseStudyLanguage = "en") {
+  const labels = caseStudyCopy[language].sections;
+  const sections = [
+    [labels.overview, [study.overview]],
+    [labels.problem, [study.problem]],
+    [labels.role, [study.role]],
+    [labels.responsibilities, study.responsibilities],
+    [labels.approach, study.approach],
+    [labels.access, study.access],
+    [labels.workflow, study.workflow],
+    [labels.decisions, study.decisions],
+    [labels.challenges, study.challenges],
+    [labels.results, study.results ?? []],
+    [labels.status, [study.status]],
+    [labels.visuals, study.visualNote ? [study.visualNote] : []],
+    [labels.technologies, study.technologies],
   ] as const;
+
+  return sections.filter(([, items]) => items.length > 0);
 }

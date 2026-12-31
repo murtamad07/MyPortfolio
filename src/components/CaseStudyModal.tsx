@@ -3,18 +3,23 @@
 import { useCallback, useEffect, useRef } from "react";
 import { IoArrowForwardOutline, IoCloseOutline } from "react-icons/io5";
 
+import { ProjectScreenshot } from "@/components/page-components";
 import {
+  caseStudyCopy,
   caseStudySections,
   type CaseStudy,
+  type CaseStudyLanguage,
 } from "@/lib/case-studies";
 
 type CaseStudyModalProps = {
   href: string | null;
   study: CaseStudy | null;
+  language: CaseStudyLanguage;
   onClose: () => void;
 };
 
-export function CaseStudyModal({ href, study, onClose }: CaseStudyModalProps) {
+export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModalProps) {
+  const copy = caseStudyCopy[language];
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,16 +72,16 @@ export function CaseStudyModal({ href, study, onClose }: CaseStudyModalProps) {
       }}
     >
       {study && (
-        <article className="max-h-full overflow-y-auto overscroll-contain">
+        <article lang={language} className="max-h-full overflow-y-auto overscroll-contain">
           <header className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#080d14]/95 px-5 py-4 backdrop-blur sm:px-8">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">
-              Case study / {study.status}
+              {copy.title} / {study.status}
             </p>
             <button
               autoFocus
               type="button"
               onClick={requestClose}
-              aria-label="Close case study"
+              aria-label={copy.close}
               className="grid h-11 w-11 place-items-center border border-white/15 text-xl text-slate-300 transition hover:border-emerald-400/50 hover:text-white"
             >
               <IoCloseOutline aria-hidden="true" />
@@ -87,6 +92,7 @@ export function CaseStudyModal({ href, study, onClose }: CaseStudyModalProps) {
             <div className="max-w-4xl">
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-emerald-300">
                 {study.role}
+                {study.category && ` / ${study.category}`}
               </p>
               <h2
                 id="case-study-title"
@@ -114,15 +120,22 @@ export function CaseStudyModal({ href, study, onClose }: CaseStudyModalProps) {
                     href={href}
                     className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-300 underline decoration-white/30 underline-offset-4 transition hover:text-white"
                   >
-                    Open permanent case study page
+                    {copy.openPage}
                     <IoArrowForwardOutline aria-hidden="true" />
                   </a>
                 )}
               </div>
             </div>
 
+            {study.screenshot && (
+              <ProjectScreenshot
+                screenshot={study.screenshot}
+                sizes="(min-width: 1024px) 1056px, 100vw"
+              />
+            )}
+
             <div className="mt-12 border-b border-white/10">
-              {caseStudySections(study).slice(1).map(([title, items]) => (
+              {caseStudySections(study, language).slice(1).map(([title, items]) => (
                 <section
                   key={title}
                   className="grid gap-4 border-t border-white/10 py-7 sm:py-8 lg:grid-cols-[14rem_1fr] lg:gap-10"

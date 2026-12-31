@@ -19,6 +19,7 @@ import type { IconType } from "react-icons";
 
 export type Project = {
   title: string;
+  category?: string;
   status: string;
   context: string;
   role: string;
@@ -28,6 +29,12 @@ export type Project = {
   actionHref?: string;
   liveUrl?: string;
   visual: string;
+  screenshot?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
 };
 
 export type Service = {
@@ -240,6 +247,38 @@ export const content = {
         visual: "finance",
       },
       {
+        title: "Congklak Kita",
+        category: "Interactive Web Game",
+        status: "Completed",
+        context:
+          "A traditional Indonesian game brought to life through an interactive digital experience. Play local two-player congklak on one device, directly in the browser.",
+        role: "Frontend Developer",
+        stack: [
+          "Next.js App Router",
+          "React",
+          "TypeScript",
+          "CSS",
+          "Web Audio API",
+          "HTML Canvas",
+          "localStorage",
+          "Vitest",
+          "Playwright",
+        ],
+        responsibilities: [
+          "Local two-player matches with a 50:50 name draw, animated sowing and captures, a rotating board, and a 60-second decision timer.",
+          "Carryover rounds, kelong markers, local progress, match statistics, and 1080×1920 Instagram Story PNG export.",
+        ],
+        actionLabel: "View Case Study",
+        actionHref: "/projects/congklak-kita",
+        visual: "congklak",
+        screenshot: {
+          src: "/assets/congklak-kita.png",
+          alt: "Congklak Kita in round two, showing the wooden board, seeds, kelong markers, and decision timer.",
+          width: 1280,
+          height: 1063,
+        },
+      },
+      {
         title: "Protected Digital Product Platform",
         status: "Private Project",
         context:
@@ -392,7 +431,7 @@ export const content = {
       workLabel: "My Work",
       projectsTitle: "Selected Work",
       projectsDescription:
-        "A closer look at systems where I translated workflows into authentication, relational data, role-based access, and production-ready delivery.",
+        "Selected systems and interactive experiences, from business workflows and role-based access to browser-based game engineering.",
       careerHighlightsTitle: "Enterprise Highlights",
       projectCtaTitle:
         "I turn business workflows into reliable software systems.",
@@ -569,6 +608,38 @@ export const content = {
         visual: "finance",
       },
       {
+        title: "Congklak Kita",
+        category: "Interactive Web Game",
+        status: "Selesai",
+        context:
+          "Permainan tradisional Indonesia dalam pengalaman digital interaktif. Mainkan congklak untuk dua pemain lokal pada satu perangkat, langsung di browser.",
+        role: "Frontend Developer",
+        stack: [
+          "Next.js App Router",
+          "React",
+          "TypeScript",
+          "CSS",
+          "Web Audio API",
+          "HTML Canvas",
+          "localStorage",
+          "Vitest",
+          "Playwright",
+        ],
+        responsibilities: [
+          "Pertandingan dua pemain lokal dengan undian nama 50:50, animasi tabur dan tembak, papan berputar, serta timer berpikir 60 detik.",
+          "Ronde bermodal lumbung sebelumnya, penanda kelong, progres lokal, statistik pertandingan, dan ekspor PNG Instagram Story 1080×1920.",
+        ],
+        actionLabel: "Lihat Studi Kasus",
+        actionHref: "/projects/congklak-kita",
+        visual: "congklak",
+        screenshot: {
+          src: "/assets/congklak-kita.png",
+          alt: "Congklak Kita pada ronde kedua, menampilkan papan kayu, biji, penanda kelong, dan timer berpikir.",
+          width: 1280,
+          height: 1063,
+        },
+      },
+      {
         title: "Protected Digital Product Platform",
         status: "Proyek Privat",
         context:
@@ -721,7 +792,7 @@ export const content = {
       workLabel: "Karya Saya",
       projectsTitle: "Karya Pilihan",
       projectsDescription:
-        "Tiga sistem yang menunjukkan bagaimana saya menerjemahkan workflow menjadi autentikasi, data relasional, role-based access, dan delivery siap produksi.",
+        "Pilihan sistem dan pengalaman interaktif, dari workflow bisnis dan role-based access hingga pengembangan game di browser.",
       careerHighlightsTitle: "Pencapaian Enterprise",
       projectCtaTitle:
         "Saya mengubah workflow bisnis menjadi sistem software yang reliable.",

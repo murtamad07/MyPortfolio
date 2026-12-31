@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { caseStudies, caseStudySections } from "@/lib/case-studies";
+import { ProjectScreenshot } from "@/components/page-components";
+import { caseStudies, caseStudyCopy, caseStudySections, getCaseStudy } from "@/lib/case-studies";
+
+type ProjectPageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
+};
 
 export function generateStaticParams() {
   return Object.keys(caseStudies).map((slug) => ({ slug }));
@@ -10,21 +16,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+  searchParams,
+}: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const study = caseStudies[slug];
+  const language = (await searchParams).lang === "id" ? "id" : "en";
+  const study = getCaseStudy(slug, language);
+  const href = `/projects/${slug}${language === "id" ? "?lang=id" : ""}`;
 
   return study
     ? {
         title: `${study.title} | Murtamad Pratama`,
         description: study.overview,
-        alternates: { canonical: `/projects/${slug}` },
+        alternates: { canonical: href },
         openGraph: {
           title: `${study.title} | Murtamad Pratama`,
           description: study.overview,
-          url: `/projects/${slug}`,
+          url: href,
         },
       }
     : {};
@@ -32,26 +39,28 @@ export async function generateMetadata({
 
 export default async function ProjectCaseStudy({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const study = caseStudies[(await params).slug];
+  searchParams,
+}: ProjectPageProps) {
+  const language = (await searchParams).lang === "id" ? "id" : "en";
+  const study = getCaseStudy((await params).slug, language);
+  const copy = caseStudyCopy[language];
 
   if (!study) notFound();
 
   return (
-    <main className="min-h-screen bg-[#050910] px-4 py-12 text-slate-100 sm:px-6 sm:py-16 lg:px-8">
+    <main lang={language} className="min-h-screen bg-[#050910] px-4 py-12 text-slate-100 sm:px-6 sm:py-16 lg:px-8">
       <article className="mx-auto max-w-5xl">
         <Link
-          href="/#projects"
+          href={language === "id" ? "/?lang=id#projects" : "/#projects"}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 transition hover:text-emerald-200"
         >
-          &larr; Back to selected work
+          &larr; {copy.back}
         </Link>
 
         <header className="pb-12 pt-14 sm:pb-16">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-emerald-300">
             {study.role} / {study.status}
+            {study.category && ` / ${study.category}`}
           </p>
           <h1 className="text-balance mt-5 max-w-4xl text-4xl font-semibold tracking-[-0.045em] text-white sm:text-6xl lg:text-7xl">
             {study.title}
@@ -69,10 +78,16 @@ export default async function ProjectCaseStudy({
               {study.liveUrl} &rarr;
             </a>
           )}
+          {study.screenshot && (
+            <ProjectScreenshot
+              screenshot={study.screenshot}
+              sizes="(min-width: 1024px) 1024px, 100vw"
+            />
+          )}
         </header>
 
         <div className="border-b border-white/10">
-          {caseStudySections(study).slice(1).map(([title, items]) => (
+          {caseStudySections(study, language).slice(1).map(([title, items]) => (
             <section
               key={title}
               className="grid gap-4 border-t border-white/10 py-8 lg:grid-cols-[15rem_1fr] lg:gap-12 lg:py-10"

@@ -72,9 +72,20 @@ export function ProjectCard({
           <h3 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-white transition group-hover:text-emerald-200 sm:text-3xl">
             {project.title}
           </h3>
+          {project.category && (
+            <p className="mt-3 font-mono text-xs text-emerald-300">
+              {project.category}
+            </p>
+          )}
           <p className="mt-4 max-w-xl text-sm leading-7 text-slate-400">
             {project.context}
           </p>
+          {project.screenshot && (
+            <ProjectScreenshot
+              screenshot={project.screenshot}
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 90vw, 100vw"
+            />
+          )}
           {project.liveUrl && (
             <p className="mt-4 break-all font-mono text-[11px] text-emerald-300">
               Live · {project.liveUrl}
@@ -96,9 +107,16 @@ export function ProjectCard({
               </li>
             ))}
           </ul>
-          <p className="mt-5 font-mono text-[11px] leading-6 text-slate-500">
-            {project.stack.join(" · ")}
-          </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {project.stack.map((technology) => (
+              <li
+                key={technology}
+                className="whitespace-nowrap border border-white/15 px-2 py-1 font-mono text-[11px] leading-5 text-slate-300"
+              >
+                {technology}
+              </li>
+            ))}
+          </ul>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 underline decoration-emerald-400/40 underline-offset-4">
             {project.actionLabel}
             <IoArrowForwardOutline aria-hidden="true" />
@@ -106,6 +124,27 @@ export function ProjectCard({
         </div>
       </a>
     </article>
+  );
+}
+
+export function ProjectScreenshot({
+  screenshot,
+  sizes,
+}: {
+  screenshot: NonNullable<Project["screenshot"]>;
+  sizes: string;
+}) {
+  return (
+    <figure className="mt-6 overflow-hidden border border-white/15">
+      <Image
+        src={screenshot.src}
+        alt={screenshot.alt}
+        width={screenshot.width}
+        height={screenshot.height}
+        sizes={sizes}
+        className="h-auto w-full"
+      />
+    </figure>
   );
 }
 
