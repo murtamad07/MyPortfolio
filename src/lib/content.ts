@@ -146,6 +146,18 @@ export const content = {
         ],
       },
       {
+        role: "OutSystems Developer",
+        period: "Sep 2025 - Present",
+        type: "CaritaHub | ECON Phase 2",
+        details: [
+          "Develop, enhance, and maintain a healthcare and residential care management platform using OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, and JSON.",
+          "Built configurable Center Board and Ward Board dashboards with drag-and-drop widget ordering, visibility settings, personalised layouts, role-based access and Staff Type defaults, persistent preferences, client-side caching, and configuration audit logs.",
+          "Optimised PostgreSQL queries with Advanced SQL, CTEs, joins, filtering, aggregation, and JSON/JSONB processing; reduced repeated server requests through configuration caching and data retrieval based on visible widgets.",
+          "Developed and enhanced reports for Nursing Care Plans, medication monitoring, intake and output records, vital measurements, overdue forms, care operations, and referral data from the BRIGHT integration, including date calculations, timezone adjustments, JSON processing, and status tracking.",
+          "Investigate bed occupancy, episode management, medication scheduling, dashboard configuration, and data consistency issues; collaborate with QA testers and stakeholders to reproduce defects, validate business logic and fixes, and prepare application releases.",
+        ],
+      },
+      {
         role: "Enterprise OutSystems Developer",
         period: "Aug 2022 - Oct 2025",
         type: "Wilmar Consultancy Services | Medan, Indonesia | On-site",
@@ -210,7 +222,9 @@ export const content = {
       {
         category: "Enterprise & Low-Code",
         items: [
+          "OutSystems Developer Cloud (ODC)",
           "OutSystems O11",
+          "Advanced SQL",
           "Reactive Web",
           "Traditional Web",
           "Service Studio",
@@ -507,6 +521,18 @@ export const content = {
         ],
       },
       {
+        role: "OutSystems Developer",
+        period: "Sep 2025 - Sekarang",
+        type: "CaritaHub | ECON Phase 2",
+        details: [
+          "Mengembangkan, meningkatkan, dan memelihara platform manajemen layanan kesehatan dan perawatan residensial dengan OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, dan JSON.",
+          "Membangun dashboard Center Board dan Ward Board yang dapat dikonfigurasi, mencakup urutan widget melalui drag-and-drop, pengaturan visibilitas, tata letak personal, akses berbasis peran dan konfigurasi default sesuai Staff Type, preferensi tersimpan, cache di sisi klien, serta audit log perubahan konfigurasi.",
+          "Mengoptimalkan query PostgreSQL menggunakan Advanced SQL, CTE, join, filter, agregasi, dan pemrosesan JSON/JSONB; mengurangi permintaan server berulang melalui cache konfigurasi dan pengambilan data berdasarkan widget yang ditampilkan.",
+          "Mengembangkan dan menyempurnakan laporan Nursing Care Plan, pemantauan obat, catatan asupan dan keluaran, pengukuran tanda vital, formulir yang melewati tenggat, operasional perawatan, serta data rujukan dari integrasi BRIGHT, termasuk perhitungan tanggal, penyesuaian zona waktu, pemrosesan JSON, dan pelacakan status.",
+          "Menyelidiki masalah okupansi tempat tidur, manajemen episode perawatan, penjadwalan obat, konfigurasi dashboard, dan konsistensi data; berkolaborasi dengan QA dan stakeholder untuk mereproduksi bug, memvalidasi logika bisnis serta perbaikan, dan mempersiapkan rilis aplikasi.",
+        ],
+      },
+      {
         role: "Enterprise OutSystems Developer",
         period: "Agu 2022 - Okt 2025",
         type: "Wilmar Consultancy Services | Medan, Indonesia | On-site",
@@ -571,7 +597,9 @@ export const content = {
       {
         category: "Enterprise & Low-Code",
         items: [
+          "OutSystems Developer Cloud (ODC)",
           "OutSystems O11",
+          "Advanced SQL",
           "Reactive Web",
           "Traditional Web",
           "Service Studio",
