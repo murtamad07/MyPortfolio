@@ -23,6 +23,50 @@ export type CaseStudy = {
 };
 
 export const caseStudies: Record<string, CaseStudy> = {
+  caritahub: {
+    title: "CaritaHub",
+    category: "Healthcare Management Platform",
+    status: "Ongoing · ECON Phase 2",
+    overview:
+      "CaritaHub supports daily healthcare and residential care operations, client management, clinical documentation, and operational reporting. Since September 2025, I have contributed to development, enhancements, and maintenance for ECON Phase 2 as an OutSystems Developer.",
+    problem:
+      "Support care operations with configurable dashboards, accurate clinical and operational reports, efficient data retrieval, and consistent application behaviour.",
+    role: "OutSystems Developer",
+    responsibilities: [
+      "Developed configurable Center Board and Ward Board dashboards with personalised layouts, widget visibility, and drag-and-drop reordering.",
+      "Optimised PostgreSQL queries and enhanced healthcare reports to improve performance, data accuracy, and operational efficiency.",
+      "Investigated defects and collaborated with QA testers and stakeholders to reproduce issues, validate fixes, and prepare application releases.",
+    ],
+    approach: [
+      "OutSystems Developer Cloud (ODC) with reusable components, JavaScript, and CSS for dynamic interfaces and drag-and-drop interactions.",
+      "PostgreSQL and Advanced SQL for reporting, including CTEs, joins, filtering, aggregation, and JSON/JSONB processing.",
+      "Client-side state management, persistent dashboard preferences, and configuration caching.",
+    ],
+    access: [
+      "Implemented role-based widget access controls and default dashboard configurations based on Staff Types.",
+    ],
+    workflow: [
+      "Staff can reorder widgets, control their visibility, and save personalised Center Board and Ward Board layouts.",
+      "Operational reports cover Nursing Care Plans, medication monitoring, intake and output records, vital measurements, and overdue forms.",
+      "Care operations and referral reporting includes data from the BRIGHT integration, with date calculations, timezone adjustments, JSON processing, and status tracking.",
+    ],
+    decisions: [
+      "Retrieve dashboard data based on visible widgets to reduce unnecessary data requests.",
+      "Cache dashboard configuration on the client to minimise repeated server requests, and track configuration changes through audit logs.",
+    ],
+    challenges: [
+      "Investigated issues involving bed occupancy, episode management, medication scheduling, and dashboard configuration.",
+      "Identified data consistency issues and supported improvements to business logic and validation with QA testers and stakeholders.",
+    ],
+    technologies: [
+      "OutSystems Developer Cloud (ODC)",
+      "PostgreSQL",
+      "Advanced SQL",
+      "JavaScript",
+      "CSS",
+      "JSON",
+    ],
+  },
   "congklak-kita": {
     title: "Congklak Kita",
     category: "Interactive Web Game",
@@ -208,6 +252,41 @@ export const caseStudies: Record<string, CaseStudy> = {
 };
 
 const indonesianCaseStudies: Record<string, CaseStudy> = {
+  caritahub: {
+    ...caseStudies.caritahub,
+    category: "Platform Manajemen Layanan Kesehatan",
+    status: "Berjalan · ECON Phase 2",
+    overview:
+      "CaritaHub mendukung operasional layanan kesehatan dan perawatan residensial harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Sejak September 2025, saya berkontribusi pada pengembangan, peningkatan, dan pemeliharaan ECON Phase 2 sebagai OutSystems Developer.",
+    problem:
+      "Mendukung operasional perawatan melalui dashboard yang dapat dikonfigurasi, laporan klinis dan operasional yang akurat, pengambilan data yang efisien, serta perilaku aplikasi yang konsisten.",
+    responsibilities: [
+      "Membangun dashboard Center Board dan Ward Board dengan tata letak personal, pengaturan visibilitas widget, dan pengurutan melalui drag-and-drop.",
+      "Mengoptimalkan query PostgreSQL dan menyempurnakan laporan layanan kesehatan untuk meningkatkan performa, akurasi data, serta efisiensi operasional.",
+      "Menyelidiki bug dan berkolaborasi dengan QA serta stakeholder untuk mereproduksi masalah, memvalidasi perbaikan, dan mempersiapkan rilis aplikasi.",
+    ],
+    approach: [
+      "OutSystems Developer Cloud (ODC) dengan komponen reusable, JavaScript, dan CSS untuk antarmuka dinamis serta interaksi drag-and-drop.",
+      "PostgreSQL dan Advanced SQL untuk pelaporan, termasuk CTE, join, filter, agregasi, serta pemrosesan JSON/JSONB.",
+      "Pengelolaan state di sisi klien, preferensi dashboard tersimpan, serta cache konfigurasi.",
+    ],
+    access: [
+      "Mengimplementasikan kontrol akses widget berbasis peran serta konfigurasi dashboard default berdasarkan Staff Type.",
+    ],
+    workflow: [
+      "Staf dapat mengurutkan widget, mengatur visibilitasnya, serta menyimpan tata letak personal pada Center Board dan Ward Board.",
+      "Laporan operasional mencakup Nursing Care Plan, pemantauan obat, catatan asupan dan keluaran, pengukuran tanda vital, serta formulir yang melewati tenggat.",
+      "Pelaporan operasional perawatan dan rujukan mencakup data dari integrasi BRIGHT, dengan perhitungan tanggal, penyesuaian zona waktu, pemrosesan JSON, serta pelacakan status.",
+    ],
+    decisions: [
+      "Mengambil data dashboard berdasarkan widget yang ditampilkan untuk mengurangi permintaan data yang tidak diperlukan.",
+      "Menyimpan cache konfigurasi dashboard di sisi klien untuk mengurangi permintaan server berulang, serta melacak perubahan konfigurasi melalui audit log.",
+    ],
+    challenges: [
+      "Menyelidiki masalah okupansi tempat tidur, manajemen episode perawatan, penjadwalan obat, dan konfigurasi dashboard.",
+      "Mengidentifikasi masalah konsistensi data serta mendukung perbaikan logika bisnis dan validasi bersama QA dan stakeholder.",
+    ],
+  },
   "congklak-kita": {
     ...caseStudies["congklak-kita"],
     status: "Selesai",

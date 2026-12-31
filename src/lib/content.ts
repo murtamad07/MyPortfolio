@@ -237,6 +237,29 @@ export const content = {
     ] satisfies SkillGroup[],
     projects: [
       {
+        title: "CaritaHub",
+        category: "Healthcare Management Platform",
+        status: "Ongoing · ECON Phase 2",
+        context:
+          "A healthcare and residential care management platform supporting daily care operations, client management, clinical documentation, and operational reporting. Contributing to ECON Phase 2 since September 2025.",
+        role: "OutSystems Developer",
+        stack: [
+          "OutSystems Developer Cloud (ODC)",
+          "PostgreSQL",
+          "Advanced SQL",
+          "JavaScript",
+          "CSS",
+          "JSON",
+        ],
+        responsibilities: [
+          "Built configurable Center Board and Ward Board dashboards with drag-and-drop widgets, Staff Type defaults, role-based access, saved layouts, caching, and audit logs.",
+          "Optimised PostgreSQL reporting and visible-widget data retrieval, enhanced care and referral reports, investigated defects, and supported QA validation and releases.",
+        ],
+        actionLabel: "View Case Study",
+        actionHref: "/projects/caritahub",
+        visual: "healthcare",
+      },
+      {
         title: "Personal Finance Application",
         status: "Completed · Personal Use",
         context:
@@ -611,6 +634,29 @@ export const content = {
       },
     ] satisfies SkillGroup[],
     projects: [
+      {
+        title: "CaritaHub",
+        category: "Platform Manajemen Layanan Kesehatan",
+        status: "Berjalan · ECON Phase 2",
+        context:
+          "Platform manajemen layanan kesehatan dan perawatan residensial untuk operasional perawatan harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Berkontribusi pada ECON Phase 2 sejak September 2025.",
+        role: "OutSystems Developer",
+        stack: [
+          "OutSystems Developer Cloud (ODC)",
+          "PostgreSQL",
+          "Advanced SQL",
+          "JavaScript",
+          "CSS",
+          "JSON",
+        ],
+        responsibilities: [
+          "Membangun dashboard Center Board dan Ward Board dengan widget drag-and-drop, konfigurasi default Staff Type, akses berbasis peran, tata letak tersimpan, cache, dan audit log.",
+          "Mengoptimalkan laporan PostgreSQL dan pengambilan data sesuai widget yang ditampilkan, meningkatkan laporan perawatan dan rujukan, menyelidiki bug, serta mendukung validasi QA dan rilis.",
+        ],
+        actionLabel: "Lihat Studi Kasus",
+        actionHref: "/projects/caritahub",
+        visual: "healthcare",
+      },
       {
         title: "Personal Finance Application",
         status: "Selesai · Digunakan Pribadi",
