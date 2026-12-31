@@ -214,7 +214,7 @@ export default function Home() {
             </div>
 
             <div className="mt-12 border-b border-white/10">
-              {copy.projects.map((project, index) => {
+              {copy.projects.slice(0, 3).map((project, index) => {
                 const slug = project.actionHref?.split("/").pop();
 
                 return (
