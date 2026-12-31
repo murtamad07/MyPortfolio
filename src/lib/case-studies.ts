@@ -26,9 +26,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   caritahub: {
     title: "CaritaHub",
     category: "Healthcare Management Platform",
-    status: "Ongoing · ECON Phase 2",
+    status: "Ongoing",
     overview:
-      "CaritaHub supports daily healthcare and residential care operations, client management, clinical documentation, and operational reporting. Since September 2025, I have contributed to development, enhancements, and maintenance for ECON Phase 2 as an OutSystems Developer.",
+      "CaritaHub supports daily healthcare and residential care operations, client management, clinical documentation, and operational reporting. Since September 2026, I have contributed to its development, enhancements, and maintenance as an OutSystems Developer.",
     problem:
       "Staff need to see relevant care data quickly without repeatedly navigating to its main pages. Center Board and Ward Board dashboards bring these summaries into one view while supporting accurate reports and efficient data retrieval.",
     role: "OutSystems Developer",
@@ -302,9 +302,9 @@ const indonesianCaseStudies: Record<string, CaseStudy> = {
   caritahub: {
     ...caseStudies.caritahub,
     category: "Platform Manajemen Layanan Kesehatan",
-    status: "Berjalan · ECON Phase 2",
+    status: "Berjalan",
     overview:
-      "CaritaHub mendukung operasional layanan kesehatan dan perawatan residensial harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Sejak September 2025, saya berkontribusi pada pengembangan, peningkatan, dan pemeliharaan ECON Phase 2 sebagai OutSystems Developer.",
+      "CaritaHub mendukung operasional layanan kesehatan dan perawatan residensial harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Sejak September 2026, saya berkontribusi sebagai OutSystems Developer dalam pengembangan, peningkatan, dan pemeliharaan platform ini.",
     problem:
       "Staf perlu melihat data perawatan yang relevan dengan cepat tanpa berulang kali membuka halaman utama data tersebut. Dashboard Center Board dan Ward Board menyajikan ringkasan dalam satu tampilan sambil mendukung laporan yang akurat serta pengambilan data yang efisien.",
     responsibilities: [

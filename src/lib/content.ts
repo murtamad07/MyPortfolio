@@ -149,8 +149,8 @@ export const content = {
       },
       {
         role: "OutSystems Developer",
-        period: "Sep 2025 - Present",
-        type: "CaritaHub | ECON Phase 2",
+        period: "Sep 2026 - Present",
+        type: "CaritaHub",
         details: [
           "Develop, enhance, and maintain a healthcare and residential care management platform using OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, and JSON.",
           "Built configurable Center Board and Ward Board dashboards with drag-and-drop widget ordering, visibility settings, personalised layouts, role-based access and Staff Type defaults, persistent preferences, client-side caching, and configuration audit logs.",
@@ -309,7 +309,7 @@ export const content = {
       {
         title: "CaritaHub",
         category: "Healthcare Management Platform",
-        status: "Ongoing · ECON Phase 2",
+        status: "Ongoing",
         problem:
           "Staff need a quick view of care data without repeatedly navigating to its main pages.",
         context:
@@ -561,8 +561,8 @@ export const content = {
       },
       {
         role: "OutSystems Developer",
-        period: "Sep 2025 - Sekarang",
-        type: "CaritaHub | ECON Phase 2",
+        period: "Sep 2026 - Sekarang",
+        type: "CaritaHub",
         details: [
           "Mengembangkan, meningkatkan, dan memelihara platform manajemen layanan kesehatan dan perawatan residensial dengan OutSystems Developer Cloud (ODC), PostgreSQL, Advanced SQL, JavaScript, CSS, dan JSON.",
           "Membangun dashboard Center Board dan Ward Board yang dapat dikonfigurasi, mencakup urutan widget melalui drag-and-drop, pengaturan visibilitas, tata letak personal, akses berbasis peran dan konfigurasi default sesuai Staff Type, preferensi tersimpan, cache di sisi klien, serta audit log perubahan konfigurasi.",
@@ -721,7 +721,7 @@ export const content = {
       {
         title: "CaritaHub",
         category: "Platform Manajemen Layanan Kesehatan",
-        status: "Berjalan · ECON Phase 2",
+        status: "Berjalan",
         problem:
           "Staf membutuhkan ringkasan data perawatan dengan cepat tanpa harus berulang kali membuka halaman utama data tersebut.",
         context:
