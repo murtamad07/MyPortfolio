@@ -237,8 +237,13 @@ export const caseStudies: Record<string, CaseStudy> = {
     challenges: [
       "Designing a consistent personal finance workflow across web and mobile interfaces.",
     ],
-    visualNote:
-      "Additional screenshots can be added after personal financial data has been fully sanitized.",
+    screenshot: {
+      src: "/assets/finance-dashboard.png",
+      alt: "YourFinance dashboard preview with fictional balances, income, expenses, a family wallet, and category allocations.",
+      width: 1440,
+      height: 1100,
+      caption: "Static dashboard preview using fictional data.",
+    },
     technologies: [
       "Next.js",
       "React Native",
@@ -285,8 +290,13 @@ const indonesianCaseStudies: Record<string, CaseStudy> = {
     challenges: [
       "Menjaga alur pencatatan keuangan yang konsisten pada antarmuka web dan mobile.",
     ],
-    visualNote:
-      "Screenshot tambahan dapat disertakan setelah data keuangan pribadi sepenuhnya disamarkan.",
+    screenshot: {
+      src: "/assets/finance-dashboard.png",
+      alt: "Preview dashboard YourFinance dengan saldo, pemasukan, pengeluaran, dompet keluarga, dan alokasi kategori fiktif.",
+      width: 1440,
+      height: 1100,
+      caption: "Preview statis dashboard menggunakan data dummy.",
+    },
   },
   caritahub: {
     ...caseStudies.caritahub,

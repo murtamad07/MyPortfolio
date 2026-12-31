@@ -35,6 +35,7 @@ export type Project = {
     alt: string;
     width: number;
     height: number;
+    caption?: string;
   };
 };
 
@@ -262,6 +263,13 @@ export const content = {
         actionHref: "/projects/personal-finance-application",
         liveUrl: "https://finance.murtamadpratama.my.id",
         visual: "finance",
+        screenshot: {
+          src: "/assets/finance-dashboard.png",
+          alt: "YourFinance dashboard preview with fictional balances, income, expenses, a family wallet, and category allocations.",
+          width: 1440,
+          height: 1100,
+          caption: "Static dashboard preview using fictional data.",
+        },
       },
       {
         title: "Congklak Kita",
@@ -666,6 +674,13 @@ export const content = {
         actionHref: "/projects/personal-finance-application",
         liveUrl: "https://finance.murtamadpratama.my.id",
         visual: "finance",
+        screenshot: {
+          src: "/assets/finance-dashboard.png",
+          alt: "Preview dashboard YourFinance dengan saldo, pemasukan, pengeluaran, dompet keluarga, dan alokasi kategori fiktif.",
+          width: 1440,
+          height: 1100,
+          caption: "Preview statis dashboard menggunakan data dummy.",
+        },
       },
       {
         title: "Congklak Kita",
