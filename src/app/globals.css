@@ -1,15 +1,64 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --background: #050910;
   --foreground: #f8fafc;
+  --surface: #080d14;
+  --section-alt: #080e18;
+  --media: #0d2033;
+  --secondary: #c1cddd;
+  --muted: #8fa0b5;
+  --subtle: #8193aa;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --on-accent: #04121f;
+  --hover: #0c1420;
+  --danger: #fca5a5;
+  --dialog-backdrop: rgb(2 6 12 / 0.84);
+  --dialog-shadow: rgb(0 0 0 / 0.35);
   --font-app-sans: var(--font-poppins), Arial, Helvetica, sans-serif;
   --font-app-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f7f9fc;
+  --foreground: #14253b;
+  --surface: #ffffff;
+  --section-alt: #eef3f8;
+  --media: #e3ebf3;
+  --secondary: #33475f;
+  --muted: #51647b;
+  --subtle: #5a6b80;
+  --line: rgb(20 37 59 / 0.12);
+  --line-strong: rgb(20 37 59 / 0.2);
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --on-accent: #ffffff;
+  --hover: #eef3f8;
+  --danger: #b91c1c;
+  --dialog-backdrop: rgb(15 23 42 / 0.42);
+  --dialog-shadow: rgb(30 50 75 / 0.18);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-media: var(--media);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-hover: var(--hover);
+  --color-danger: var(--danger);
   --color-slate-50: #f7f9fc;
   --color-slate-100: #eef2f8;
   --color-slate-200: #dce4f0;
@@ -45,7 +94,8 @@ body {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5rem;
+  scroll-snap-type: y proximity;
 }
 
 * {
@@ -53,12 +103,12 @@ html {
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.34);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--foreground);
 }
 
 :focus-visible {
-  outline: 3px solid #7dd3fc;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -70,56 +120,123 @@ summary::-webkit-details-marker {
   text-wrap: balance;
 }
 
-.case-study-dialog[open] {
-  animation: modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+.section-scene {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - 5rem);
+  scroll-margin-top: 0;
+  scroll-snap-align: start;
+  background: var(--background);
 }
 
-.case-study-dialog::backdrop {
-  background: rgba(2, 6, 12, 0.84);
-  animation: backdrop-in 200ms ease-out;
+.section-scene:nth-of-type(even) {
+  background: var(--section-alt);
 }
 
-.case-study-dialog.is-closing {
-  animation: modal-out 160ms ease-in forwards;
+.section-scene#home {
+  min-height: 100svh;
 }
 
-.case-study-dialog.is-closing::backdrop {
-  animation: backdrop-out 160ms ease-in forwards;
+.section-scene::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+  content: "";
 }
 
-@keyframes modal-in {
+.section-scene[data-entered="true"] > div {
+  animation: section-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes section-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(32px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-@keyframes modal-out {
+.theme-icon-sun,
+.theme-icon-moon {
+  grid-area: 1 / 1;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.theme-icon-moon,
+:root[data-theme="light"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-35deg) scale(0.65);
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+.case-study-dialog {
+  transform-origin: top center;
+  box-shadow: 0 24px 90px var(--dialog-shadow);
+}
+
+.case-study-dialog[open] {
+  animation: panel-roll-down 520ms cubic-bezier(0.22, 0.68, 0.14, 1) both;
+}
+
+.case-study-dialog::backdrop {
+  background: var(--dialog-backdrop);
+  animation: backdrop-in 320ms ease-out;
+}
+
+.case-study-dialog.is-closing {
+  animation: panel-roll-up 280ms ease-in forwards;
+}
+
+.case-study-dialog.is-closing::backdrop {
+  animation: backdrop-out 280ms ease-in forwards;
+}
+
+@keyframes panel-roll-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-20px);
+  }
   to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-roll-up {
+  from {
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-20px);
   }
 }
 
 @keyframes backdrop-in {
   from {
-    background: rgba(2, 6, 12, 0);
+    opacity: 0;
   }
 }
 
 @keyframes backdrop-out {
   to {
-    background: rgba(2, 6, 12, 0);
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    scroll-snap-type: none;
   }
 
   *,
@@ -132,7 +249,8 @@ summary::-webkit-details-marker {
   }
 
   .case-study-dialog,
-  .case-study-dialog::backdrop {
+  .case-study-dialog::backdrop,
+  .section-scene[data-entered="true"] > div {
     animation: none !important;
   }
 }

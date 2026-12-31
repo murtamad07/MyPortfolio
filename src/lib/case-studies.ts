@@ -30,7 +30,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     overview:
       "CaritaHub supports daily healthcare and residential care operations, client management, clinical documentation, and operational reporting. Since September 2025, I have contributed to development, enhancements, and maintenance for ECON Phase 2 as an OutSystems Developer.",
     problem:
-      "Support care operations with configurable dashboards, accurate clinical and operational reports, efficient data retrieval, and consistent application behaviour.",
+      "Staff need to see relevant care data quickly without repeatedly navigating to its main pages. Center Board and Ward Board dashboards bring these summaries into one view while supporting accurate reports and efficient data retrieval.",
     role: "OutSystems Developer",
     responsibilities: [
       "Developed configurable Center Board and Ward Board dashboards with personalised layouts, widget visibility, and drag-and-drop reordering.",
@@ -72,9 +72,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     category: "Interactive Web Game",
     status: "Completed",
     overview:
-      "A traditional Indonesian game brought to life through an interactive digital experience. Congklak Kita is a local two-player game on one device, bringing traditional play to the browser through animated seeds, sound effects, a board that follows each player's turn, and multi-round matches.",
+      "A traditional Indonesian game brought to life through an interactive digital experience. I built Congklak Kita because I missed playing congklak and wanted to play anywhere without buying or storing a physical board. It supports two local players on one device, with animated seeds, sound effects, a board that follows each player's turn, and multi-round matches.",
     problem:
-      "Bring the shared experience of traditional congklak to the browser while keeping the rules, animations, timer, and progress consistent across rounds and screen sizes.",
+      "I missed playing congklak, but buying and storing a physical board made it less convenient. I wanted a portable way to play with someone on one device, while keeping the traditional rules and shared experience.",
     role: "Frontend Developer",
     responsibilities: [
       "Built the game engine, match flow, responsive interface, and browser-based audio and result export.",
@@ -207,9 +207,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     title: "Personal Finance Application",
     status: "Completed · Personal use",
     overview:
-      "A completed personal finance web and mobile application used privately to manage accounts, categories, transactions, and dashboard reporting.",
+      "I built this private web and mobile finance app to give my wife and me a clear view of income, expenses, accounts, and categories. Recorded balances are available in one place so we can check the app instead of repeatedly asking each other how much money is left.",
     problem:
-      "Financial records needed a consistent relational structure and authenticated interface for day-to-day tracking.",
+      "Our household finances needed clearer, shared records of income, spending, and how money is grouped. We wanted to understand our current position without relying on repeated conversations about the remaining balance.",
     role: "Full-Stack Developer",
     responsibilities: [
       "Built authentication, accounts, categories, transactions, API routes, and dashboard reporting.",
@@ -252,6 +252,42 @@ export const caseStudies: Record<string, CaseStudy> = {
 };
 
 const indonesianCaseStudies: Record<string, CaseStudy> = {
+  "personal-finance-application": {
+    ...caseStudies["personal-finance-application"],
+    status: "Selesai · Digunakan Pribadi",
+    overview:
+      "Saya membangun aplikasi keuangan pribadi berbasis web dan mobile agar saya dan istri memiliki gambaran yang jelas tentang pemasukan, pengeluaran, akun, serta kategori uang. Saldo tercatat tersedia dalam satu tempat, sehingga kami cukup membuka aplikasi tanpa harus terus bertanya berapa uang yang masih tersisa.",
+    problem:
+      "Keuangan rumah tangga kami membutuhkan pencatatan pemasukan, pengeluaran, serta pengelompokan uang yang lebih jelas dan bisa dilihat bersama. Kami ingin mengetahui kondisi keuangan tanpa harus berulang kali menanyakan saldo yang tersisa.",
+    responsibilities: [
+      "Membangun autentikasi, pengelolaan akun, kategori, transaksi, API, dan laporan dashboard.",
+      "Merancang struktur data relasional untuk pencatatan keuangan.",
+      "Membangun aplikasi mobile React Native bersama aplikasi web.",
+    ],
+    approach: [
+      "Next.js dan TypeScript untuk antarmuka serta API.",
+      "React Native untuk aplikasi mobile.",
+      "Prisma dan PostgreSQL untuk akses data relasional.",
+      "Supabase untuk autentikasi dan layanan platform.",
+    ],
+    access: [
+      "Autentikasi melindungi ruang kerja keuangan setiap pengguna.",
+      "Rute aplikasi mengakses data keuangan berdasarkan pengguna yang terautentikasi.",
+    ],
+    workflow: [
+      "Menyiapkan akun dan kategori, mencatat pemasukan serta pengeluaran, lalu melihat saldo tercatat dan laporan dashboard.",
+    ],
+    decisions: [
+      "Memodelkan akun, kategori, serta transaksi sebagai data yang saling berelasi.",
+      "Menyediakan aplikasi web dan React Native untuk penggunaan pribadi.",
+      "Mempertahankan fokus pada penggunaan pribadi; fitur komersial dan onboarding publik berada di luar scope saat ini.",
+    ],
+    challenges: [
+      "Menjaga alur pencatatan keuangan yang konsisten pada antarmuka web dan mobile.",
+    ],
+    visualNote:
+      "Screenshot tambahan dapat disertakan setelah data keuangan pribadi sepenuhnya disamarkan.",
+  },
   caritahub: {
     ...caseStudies.caritahub,
     category: "Platform Manajemen Layanan Kesehatan",
@@ -259,7 +295,7 @@ const indonesianCaseStudies: Record<string, CaseStudy> = {
     overview:
       "CaritaHub mendukung operasional layanan kesehatan dan perawatan residensial harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Sejak September 2025, saya berkontribusi pada pengembangan, peningkatan, dan pemeliharaan ECON Phase 2 sebagai OutSystems Developer.",
     problem:
-      "Mendukung operasional perawatan melalui dashboard yang dapat dikonfigurasi, laporan klinis dan operasional yang akurat, pengambilan data yang efisien, serta perilaku aplikasi yang konsisten.",
+      "Staf perlu melihat data perawatan yang relevan dengan cepat tanpa berulang kali membuka halaman utama data tersebut. Dashboard Center Board dan Ward Board menyajikan ringkasan dalam satu tampilan sambil mendukung laporan yang akurat serta pengambilan data yang efisien.",
     responsibilities: [
       "Membangun dashboard Center Board dan Ward Board dengan tata letak personal, pengaturan visibilitas widget, dan pengurutan melalui drag-and-drop.",
       "Mengoptimalkan query PostgreSQL dan menyempurnakan laporan layanan kesehatan untuk meningkatkan performa, akurasi data, serta efisiensi operasional.",
@@ -291,9 +327,9 @@ const indonesianCaseStudies: Record<string, CaseStudy> = {
     ...caseStudies["congklak-kita"],
     status: "Selesai",
     overview:
-      "Permainan tradisional Indonesia dalam pengalaman digital interaktif. Congklak Kita adalah permainan congklak untuk dua pemain lokal pada satu perangkat. Aplikasi ini membawa pengalaman bermain tradisional ke browser melalui animasi perpindahan biji, efek suara, papan yang mengikuti giliran pemain, serta sistem pertandingan beberapa ronde.",
+      "Permainan tradisional Indonesia dalam pengalaman digital interaktif. Saya membangun Congklak Kita karena kangen bermain congklak dan ingin bisa memainkannya di mana saja tanpa membeli atau menyimpan papan fisik. Permainan ini mendukung dua pemain lokal pada satu perangkat melalui browser, dengan animasi biji, efek suara, papan yang mengikuti giliran, serta pertandingan beberapa ronde.",
     problem:
-      "Membawa pengalaman bermain congklak bersama ke browser sambil menjaga aturan, animasi, timer, dan progres tetap konsisten di berbagai ronde serta ukuran layar.",
+      "Saya kangen bermain congklak, tetapi membeli dan menyimpan papan fisiknya terasa kurang praktis. Saya ingin bisa bermain bersama orang lain pada satu perangkat di mana saja, dengan tetap mempertahankan aturan dan pengalaman bermain tradisionalnya.",
     role: "Pengembang Frontend",
     responsibilities: [
       "Membangun engine permainan, alur pertandingan, antarmuka responsif, serta audio dan ekspor hasil di browser.",

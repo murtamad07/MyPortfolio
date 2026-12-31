@@ -21,6 +21,7 @@ export type Project = {
   title: string;
   category?: string;
   status: string;
+  problem?: string;
   context: string;
   role: string;
   stack: string[];
@@ -239,8 +240,10 @@ export const content = {
       {
         title: "Personal Finance Application",
         status: "Completed · Personal Use",
+        problem:
+          "My wife and I wanted a shared view of our finances, without having to keep asking each other how much money was left.",
         context:
-          "A completed personal finance web and mobile application used privately to manage accounts, categories, transactions, and dashboard reporting.",
+          "A private web and mobile app for recording income and expenses, organising accounts and categories, and checking our recorded balances in one place.",
         role: "Full-Stack Developer",
         stack: [
           "Next.js",
@@ -264,8 +267,10 @@ export const content = {
         title: "Congklak Kita",
         category: "Interactive Web Game",
         status: "Completed",
+        problem:
+          "I missed playing congklak, but did not want to buy and store a physical board. I wanted an easy way to play wherever I am.",
         context:
-          "A traditional Indonesian game brought to life through an interactive digital experience. Play local two-player congklak on one device, directly in the browser.",
+          "A browser-based congklak game for two local players on one device, making the game portable without a physical board or seeds.",
         role: "Frontend Developer",
         stack: [
           "Next.js App Router",
@@ -296,8 +301,10 @@ export const content = {
         title: "CaritaHub",
         category: "Healthcare Management Platform",
         status: "Ongoing · ECON Phase 2",
+        problem:
+          "Staff need a quick view of care data without repeatedly navigating to its main pages.",
         context:
-          "A healthcare and residential care management platform supporting daily care operations, client management, clinical documentation, and operational reporting. Contributing to ECON Phase 2 since September 2025.",
+          "Configurable Center Board and Ward Board dashboards bring relevant care and referral information into one view, with access and layouts tailored to staff needs.",
         role: "OutSystems Developer",
         stack: [
           "OutSystems Developer Cloud (ODC)",
@@ -468,7 +475,7 @@ export const content = {
       workLabel: "My Work",
       projectsTitle: "Selected Work",
       projectsDescription:
-        "Selected systems and interactive experiences, from business workflows and role-based access to browser-based game engineering.",
+        "Real problems, the decisions behind my work, and the software I build or improve to address them.",
       careerHighlightsTitle: "Enterprise Highlights",
       projectCtaTitle:
         "I turn business workflows into reliable software systems.",
@@ -637,8 +644,10 @@ export const content = {
       {
         title: "Personal Finance Application",
         status: "Selesai · Digunakan Pribadi",
+        problem:
+          "Saya dan istri ingin sama-sama tahu kondisi keuangan kami, tanpa harus terus bertanya berapa uang yang masih tersisa.",
         context:
-          "Aplikasi keuangan pribadi berbasis web dan mobile yang telah selesai dan digunakan secara privat untuk mengelola akun, kategori, transaksi, dan laporan dashboard.",
+          "Aplikasi web dan mobile pribadi untuk mencatat pemasukan serta pengeluaran, mengelompokkan akun dan kategori uang, serta melihat saldo tercatat dalam satu tempat.",
         role: "Full-Stack Developer",
         stack: [
           "Next.js",
@@ -662,8 +671,10 @@ export const content = {
         title: "Congklak Kita",
         category: "Interactive Web Game",
         status: "Selesai",
+        problem:
+          "Saya kangen bermain congklak, tetapi tidak ingin membeli dan menyimpan papan fisiknya. Saya ingin bisa memainkannya dengan praktis di mana saja.",
         context:
-          "Permainan tradisional Indonesia dalam pengalaman digital interaktif. Mainkan congklak untuk dua pemain lokal pada satu perangkat, langsung di browser.",
+          "Permainan congklak di browser untuk dua pemain lokal pada satu perangkat, sehingga bisa dimainkan tanpa membawa papan atau biji fisik.",
         role: "Frontend Developer",
         stack: [
           "Next.js App Router",
@@ -694,8 +705,10 @@ export const content = {
         title: "CaritaHub",
         category: "Platform Manajemen Layanan Kesehatan",
         status: "Berjalan · ECON Phase 2",
+        problem:
+          "Staf membutuhkan ringkasan data perawatan dengan cepat tanpa harus berulang kali membuka halaman utama data tersebut.",
         context:
-          "Platform manajemen layanan kesehatan dan perawatan residensial untuk operasional perawatan harian, pengelolaan klien, dokumentasi klinis, serta pelaporan operasional. Berkontribusi pada ECON Phase 2 sejak September 2025.",
+          "Dashboard Center Board dan Ward Board menyajikan data perawatan serta rujukan yang relevan dalam satu tampilan, dengan akses dan tata letak sesuai kebutuhan staf.",
         role: "OutSystems Developer",
         stack: [
           "OutSystems Developer Cloud (ODC)",
@@ -866,7 +879,7 @@ export const content = {
       workLabel: "Karya Saya",
       projectsTitle: "Karya Pilihan",
       projectsDescription:
-        "Pilihan sistem dan pengalaman interaktif, dari workflow bisnis dan role-based access hingga pengembangan game di browser.",
+        "Masalah nyata, keputusan di balik pekerjaan saya, serta software yang saya bangun atau tingkatkan untuk mengatasinya.",
       careerHighlightsTitle: "Pencapaian Enterprise",
       projectCtaTitle:
         "Saya mengubah workflow bisnis menjadi sistem software yang reliable.",

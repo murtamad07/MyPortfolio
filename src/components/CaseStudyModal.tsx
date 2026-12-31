@@ -21,6 +21,7 @@ type CaseStudyModalProps = {
 export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModalProps) {
   const copy = caseStudyCopy[language];
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const finishClose = useCallback(() => {
@@ -38,7 +39,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
     }
 
     dialog.classList.add("is-closing");
-    closeTimerRef.current = setTimeout(finishClose, 160);
+    closeTimerRef.current = setTimeout(finishClose, 280);
   }, [finishClose]);
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
     if (!dialog || !study) return;
 
     dialog.classList.remove("is-closing");
+    if (contentRef.current) contentRef.current.scrollTop = 0;
     dialog.showModal();
 
     const previousOverflow = document.body.style.overflow;
@@ -62,7 +64,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
     <dialog
       ref={dialogRef}
       aria-labelledby="case-study-title"
-      className="case-study-dialog m-auto h-[100dvh] max-h-[100dvh] w-full max-w-none overflow-hidden border border-white/10 bg-[#080d14] p-0 text-slate-100 sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:w-[min(72rem,calc(100vw-3rem))]"
+      className="case-study-dialog m-auto h-[100dvh] max-h-[100dvh] w-full max-w-none overflow-hidden border border-line bg-surface p-0 text-foreground sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:w-[min(72rem,calc(100vw-3rem))]"
       onCancel={(event) => {
         event.preventDefault();
         requestClose();
@@ -72,9 +74,9 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
       }}
     >
       {study && (
-        <article lang={language} className="max-h-full overflow-y-auto overscroll-contain">
-          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#080d14]/95 px-5 py-4 backdrop-blur sm:px-8">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">
+        <article ref={contentRef} lang={language} className="max-h-[100dvh] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh-3rem)]">
+          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-4 backdrop-blur sm:px-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">
               {copy.title} / {study.status}
             </p>
             <button
@@ -82,7 +84,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
               type="button"
               onClick={requestClose}
               aria-label={copy.close}
-              className="grid h-11 w-11 place-items-center border border-white/15 text-xl text-slate-300 transition hover:border-emerald-400/50 hover:text-white"
+              className="grid h-11 w-11 place-items-center border border-line-strong text-xl text-secondary transition hover:border-accent/50 hover:text-foreground"
             >
               <IoCloseOutline aria-hidden="true" />
             </button>
@@ -90,17 +92,17 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
 
           <div className="px-5 pb-12 pt-10 sm:px-8 sm:pb-16 lg:px-12 lg:pt-14">
             <div className="max-w-4xl">
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-emerald-300">
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
                 {study.role}
                 {study.category && ` / ${study.category}`}
               </p>
               <h2
                 id="case-study-title"
-                className="text-balance mt-4 text-4xl font-semibold tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl"
+                className="text-balance mt-4 text-4xl font-semibold tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl"
               >
                 {study.title}
               </h2>
-              <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300 sm:text-lg">
+              <p className="mt-6 max-w-3xl text-base leading-8 text-secondary sm:text-lg">
                 {study.overview}
               </p>
               <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2">
@@ -109,7 +111,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
                     href={study.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-emerald-300 underline decoration-emerald-400/40 underline-offset-4 transition hover:text-emerald-200"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:text-accent-hover"
                   >
                     {study.liveUrl}
                     <IoArrowForwardOutline aria-hidden="true" />
@@ -118,7 +120,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
                 {href && (
                   <a
                     href={href}
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-300 underline decoration-white/30 underline-offset-4 transition hover:text-white"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary underline decoration-line-strong underline-offset-4 transition hover:text-foreground"
                   >
                     {copy.openPage}
                     <IoArrowForwardOutline aria-hidden="true" />
@@ -134,15 +136,15 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
               />
             )}
 
-            <div className="mt-12 border-b border-white/10">
+            <div className="mt-12 border-b border-line">
               {caseStudySections(study, language).slice(1).map(([title, items]) => (
                 <section
                   key={title}
-                  className="grid gap-4 border-t border-white/10 py-7 sm:py-8 lg:grid-cols-[14rem_1fr] lg:gap-10"
+                  className="grid gap-4 border-t border-line py-7 sm:py-8 lg:grid-cols-[14rem_1fr] lg:gap-10"
                 >
-                  <h3 className="text-sm font-semibold text-white">{title}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{title}</h3>
                   {items.length === 1 ? (
-                    <p className="max-w-3xl leading-7 text-slate-300">
+                    <p className="max-w-3xl leading-7 text-secondary">
                       {items[0]}
                     </p>
                   ) : (
@@ -150,7 +152,7 @@ export function CaseStudyModal({ href, study, language, onClose }: CaseStudyModa
                       {items.map((item) => (
                         <li
                           key={item}
-                          className="relative pl-5 leading-7 text-slate-300 before:absolute before:left-0 before:top-[0.72rem] before:h-px before:w-2 before:bg-emerald-400"
+                          className="relative pl-5 leading-7 text-secondary before:absolute before:left-0 before:top-[0.72rem] before:h-px before:w-2 before:bg-accent"
                         >
                           {item}
                         </li>
