@@ -297,6 +297,7 @@ export const content = {
         ],
         actionLabel: "View Case Study",
         actionHref: "/projects/congklak-kita",
+        liveUrl: "https://congklak-kita.murtamadpratama.my.id/",
         visual: "congklak",
         screenshot: {
           src: "/assets/congklak-kita.png",
@@ -708,6 +709,7 @@ export const content = {
         ],
         actionLabel: "Lihat Studi Kasus",
         actionHref: "/projects/congklak-kita",
+        liveUrl: "https://congklak-kita.murtamadpratama.my.id/",
         visual: "congklak",
         screenshot: {
           src: "/assets/congklak-kita.png",

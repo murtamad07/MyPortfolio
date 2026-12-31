@@ -1,41 +1,32 @@
-"use client";
+import type { ReactNode, RefObject } from "react";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+export type ScenePosition = "active" | "above" | "below";
 
 export function SectionScene({
   id,
-  className,
+  position,
+  alt = false,
+  sceneRef,
+  className = "",
   children,
 }: {
   id: string;
-  className: string;
+  position: ScenePosition;
+  alt?: boolean;
+  sceneRef?: RefObject<HTMLElement | null>;
+  className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const [entered, setEntered] = useState(false);
-
-  useEffect(() => {
-    const section = ref.current;
-    if (!section || id === "home" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setEntered(true);
-      observer.disconnect();
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [id]);
-
   return (
     <section
-      ref={ref}
+      ref={sceneRef}
       id={id}
-      data-entered={entered || undefined}
-      className={`section-scene ${className}`}
+      aria-hidden={position !== "active"}
+      className={`deck-scene ${alt ? "is-alt" : ""} is-${position} ${className}`}
     >
-      {children}
+      <div className="flex min-h-full flex-col justify-center py-8 sm:py-10">
+        {children}
+      </div>
     </section>
   );
 }

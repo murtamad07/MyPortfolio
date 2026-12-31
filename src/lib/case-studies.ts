@@ -122,6 +122,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Vitest",
       "Playwright",
     ],
+    liveUrl: "https://congklak-kita.murtamadpratama.my.id/",
   },
   "protected-digital-product-platform": {
     title: "Protected Digital Product Platform",

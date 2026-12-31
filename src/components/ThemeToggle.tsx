@@ -59,7 +59,7 @@ export function ThemeToggle({ language = "en" }: { language?: "en" | "id" }) {
       title={label}
       aria-pressed={theme === "light"}
       onClick={toggleTheme}
-      className="theme-toggle relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line-strong text-lg text-secondary transition hover:border-accent/50 hover:bg-accent/10 hover:text-accent"
+      className="theme-toggle relative grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-surface text-base text-secondary transition hover:border-accent hover:text-accent"
     >
       <IoSunnyOutline aria-hidden="true" className="theme-icon-sun" />
       <IoMoonOutline aria-hidden="true" className="theme-icon-moon" />
